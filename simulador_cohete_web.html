@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090b">
+<title>Simulador de cohetes | Concordia Universal</title>
+<style>
+:root{color-scheme:dark;--bg:#263238;--panel:#37474f;--panel2:#455a64;--text:#f5f7f8;--muted:#b0bec5;--blue:#80cbc4;--yellow:#80cbc4;--line:#607d8b;--green:#8fe0aa;--red:#ff7187}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}
+button{border:1px solid transparent;border-radius:3px;padding:12px 16px;background:#263238;color:var(--text);font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+button:hover{background:#172126;transform:translateY(-1px)}
+button.primary{background:var(--yellow);color:#10120a}
+button.primary:hover{background:#e5ff86}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button:focus-visible,.control input:focus-visible,.control select:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.shell{width:min(1600px,100%);height:100svh;min-height:540px;margin:auto;padding:24px clamp(18px,4vw,64px);display:flex;flex-direction:column}
+header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:46px;margin-bottom:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);font-size:11px;font-weight:800;letter-spacing:.16em;margin:0}
+.brand:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 14px #80cbc477}
+.eyebrow{color:var(--yellow);font-size:11px;font-weight:800;letter-spacing:.2em}
+h1{font-size:clamp(25px,3vw,34px);margin:0 0 5px;letter-spacing:-.04em}
+h2{font-size:20px;margin:0 0 8px}
+p{line-height:1.55}
+.subtitle,.muted{color:var(--muted)}
+.tag{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.13em;white-space:nowrap}
+body[data-page="home"] header h1,body[data-page="home"] header .subtitle{display:none}
+.card{background:var(--panel);border:1px solid #80cbc42b;border-radius:5px;padding:clamp(18px,2.4vw,30px);box-shadow:0 10px 28px #00000020}
+.home{position:relative;isolation:isolate;display:flex;flex:1;min-height:0;align-items:center;justify-content:center;overflow:hidden;margin:0 -1px;background-color:var(--bg);background-image:radial-gradient(1px 1px at 6% 14%,#ffffffc0 50%,transparent 100%),radial-gradient(1px 1px at 15% 34%,#ffffff80 50%,transparent 100%),radial-gradient(1px 1px at 23% 8%,#ffffffa0 50%,transparent 100%),radial-gradient(1px 1px at 9% 67%,#ffffffa0 50%,transparent 100%),radial-gradient(1px 1px at 31% 19%,#ffffff90 50%,transparent 100%),radial-gradient(1px 1px at 37% 79%,#ffffffb0 50%,transparent 100%),radial-gradient(1px 1px at 45% 11%,#ffffff70 50%,transparent 100%),radial-gradient(1px 1px at 52% 91%,#ffffff90 50%,transparent 100%),radial-gradient(1px 1px at 61% 24%,#ffffffa0 50%,transparent 100%),radial-gradient(1px 1px at 68% 8%,#ffffffa0 50%,transparent 100%),radial-gradient(1px 1px at 76% 57%,#ffffff80 50%,transparent 100%),radial-gradient(1px 1px at 84% 18%,#ffffffb0 50%,transparent 100%),radial-gradient(1px 1px at 92% 43%,#ffffff90 50%,transparent 100%),radial-gradient(1px 1px at 95% 82%,#ffffffa0 50%,transparent 100%),radial-gradient(1px 1px at 19% 91%,#ffffff80 50%,transparent 100%),radial-gradient(1px 1px at 29% 54%,#ffffff70 50%,transparent 100%),radial-gradient(1px 1px at 58% 72%,#ffffffa0 50%,transparent 100%),radial-gradient(1px 1px at 73% 88%,#ffffff80 50%,transparent 100%),radial-gradient(1px 1px at 88% 94%,#ffffffb0 50%,transparent 100%);background-repeat:no-repeat;border:0;border-radius:0}
+.home:after{position:absolute;z-index:-1;inset:0;content:"";background:transparent}
+.home-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:min(900px,100%);padding:35px 20px;text-align:center;text-shadow:0 2px 18px #000;transform:translateY(-2vh)}
+.hero-title{margin:22px 0 14px;font-size:clamp(48px,8.5vw,112px);font-weight:600;line-height:.91;letter-spacing:-.075em;text-wrap:balance}
+.home-copy>.muted{max-width:510px;margin:10px 0 0;font-size:clamp(14px,1.5vw,17px);line-height:1.7}
+.destinations{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:28px 0 30px}
+.destinations span{padding:7px 10px;border:1px solid #ffffff28;border-radius:2px;color:#d4d7d2;font-size:9px;font-weight:700;letter-spacing:.16em}
+#start-button{min-width:200px;padding:16px 24px;border-radius:2px;font-size:11px;letter-spacing:.14em}
+.hero-art{position:absolute;z-index:-2;top:50%;right:-4%;width:min(94vh,78vw);height:min(94vh,78vw);object-fit:cover;opacity:.9;mix-blend-mode:screen;transform:translateY(-50%);mask-image:radial-gradient(circle,#000 49%,transparent 60%)}
+.home-copy .footer-note{margin-top:22px;color:#747982;font-size:10px;letter-spacing:.04em}
+.image-credit{position:absolute;z-index:1;right:13px;bottom:9px;margin:0;color:#9da1a7;font-size:9px;letter-spacing:.04em}
+.form-layout{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.35fr);gap:20px}
+.steps{display:grid;gap:17px;margin:20px 0}
+.step{display:grid;grid-template-columns:45px 1fr;gap:12px}
+.step-num{background:#263238;color:var(--yellow);padding:10px;text-align:center;font-weight:800;height:max-content}
+.step p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.key-help{background:#263238;color:var(--muted);padding:13px;font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.field{margin-bottom:13px;min-width:0}
+.field label{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
+.field-help{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin:-2px 0 7px}
+.control{display:flex;align-items:center;background:#263238;border:1px solid #607d8b66;border-radius:3px;min-width:0}
+.control input,.control select{width:100%;min-width:0;color:var(--text);background:transparent;border:0;outline:0;padding:11px}
+.control select option{background:var(--panel2)}
+.unit{padding:0 10px;color:var(--muted);font-size:12px;white-space:nowrap}
+.error{color:var(--red);min-height:22px;font-size:13px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
+.simulation{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:16px}
+.visuals{min-width:0;display:grid;gap:10px;grid-template-rows:minmax(350px,1fr) auto 150px}
+.canvas-wrap{position:relative;min-height:350px;background:#172126;border:1px solid #80cbc44d;border-radius:5px;overflow:hidden}
+.canvas-wrap canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none}
+.canvas-wrap canvas.is-panning{cursor:grabbing}
+.canvas-wrap canvas.can-hit{cursor:pointer}
+.layer-notice{position:absolute;z-index:1;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);padding:10px 15px;border:1px solid #80cbc4a8;border-radius:4px;background:#172126eF;color:#80cbc4;font-size:12px;font-weight:800;text-align:center;pointer-events:none;box-shadow:0 4px 18px #0008}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--panel);padding:10px 14px;border-radius:5px}
+.slider label{display:flex;justify-content:space-between;color:var(--muted);font-weight:700;font-size:11px}
+.slider input{width:100%;accent-color:var(--yellow)}
+.camera-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;font-weight:700}
+.camera-controls p{margin:0}
+.camera-controls button{padding:7px 10px;font-size:10px;white-space:nowrap}
+.chart{width:100%;height:150px;background:#263238;border:1px solid #80cbc44d;border-radius:5px}
+.telemetry h2{color:var(--blue);font-size:13px;letter-spacing:.1em}
+.status{background:#263238;padding:9px 10px;font-size:12px;font-weight:800;color:var(--green);margin:12px 0}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.metric{background:#263238;border:1px solid #ffffff0a;padding:9px}
+.metric small{display:block;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase}
+.metric strong{display:block;margin-top:5px;font-size:14px;overflow-wrap:anywhere}
+.velocity-compare-metric{grid-column:1/-1}
+.comparison-track{height:7px;margin:9px 0 5px;background:#607d8b;border-radius:4px;overflow:hidden}
+.comparison-track span{display:block;width:0;height:100%;background:var(--yellow);transition:width .2s}
+.prediction{color:var(--yellow);font-weight:700}
+.reference{color:var(--muted);font-size:13px;white-space:pre-line}
+.telemetry .actions{display:grid;grid-template-columns:1fr 1fr}
+.telemetry .actions button{font-size:12px;padding:10px 7px}
+.telemetry .wide{grid-column:1/-1}
+.footer-note{font-size:11px;color:var(--muted);margin:10px 0 0}
+.table-wrap{overflow:auto;background:var(--panel);border:1px solid #80cbc42b;padding:12px;border-radius:6px}
+.velocity-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;padding:16px;background:var(--panel);border:1px solid #80cbc42b;border-radius:5px}
+.velocity-comparison h2,.velocity-comparison-summary{grid-column:1/-1}
+.velocity-comparison h2{margin:0;font-size:16px}
+.velocity-comparison label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:700}
+.velocity-comparison select{width:100%;padding:10px;color:var(--text);background:#263238;border:1px solid #607d8b;border-radius:3px}
+.comparison-result{grid-column:1/-1;display:grid;gap:8px}
+.comparison-bars{display:grid;gap:8px}
+.comparison-bar-row{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;align-items:center;gap:8px;color:var(--muted);font-size:11px}
+.comparison-bar{height:9px;background:#607d8b;border-radius:5px;overflow:hidden}
+.comparison-bar span{display:block;width:0;height:100%;background:var(--blue)}
+.comparison-bar-row:last-child .comparison-bar span{background:#f3a55b}
+.comparison-bar-row strong{color:var(--text);font-size:11px}
+.velocity-comparison-summary{margin:0;color:var(--yellow);font-size:13px;font-weight:700}
+table{border-collapse:collapse;width:100%;min-width:980px;text-align:left}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px}
+th{background:#263238}
+tbody tr:nth-child(even){background:var(--panel2)}
+.history-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.history-actions button,.history-delete{padding:8px 11px;font-size:11px}
+.history-delete,.danger{background:#713d48;border-color:#ff718766}
+.history-delete:hover,.danger:hover{background:#572e37}
+.history-select-all,.history-select{width:16px;height:16px;accent-color:var(--yellow);cursor:pointer}
+.history-note{color:var(--muted);margin:12px 0}
+.hidden{display:none!important}
+.notification{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#455a64;border:1px solid #80cbc4;padding:11px 18px;border-radius:4px;z-index:5}
+@media(max-width:900px){.simulation{grid-template-columns:1fr}.visuals{grid-template-rows:minmax(340px,55vh) auto 150px}.form-layout{grid-template-columns:1fr 1.4fr}.telemetry .actions{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){
+  .shell{padding:17px 13px}
+  header{min-height:36px;margin-bottom:8px}
+  .brand{font-size:9px}
+  .tag{font-size:8px}
+  .home{min-height:calc(100svh - 78px)}
+  .home-copy{padding:28px 8px;transform:translateY(-1vh)}
+  .hero-title{font-size:clamp(46px,13vw,76px);margin:20px 0 12px}
+  .home-copy>.muted{max-width:340px;font-size:14px}
+  .destinations{gap:7px;margin:22px 0 25px}
+  .destinations span{padding:7px 8px;font-size:8px}
+  #start-button{min-width:185px}
+  .hero-art{top:auto;right:-4%;bottom:-9svh;width:min(65svh,88vw);height:min(65svh,88vw);opacity:1;filter:brightness(1.25);transform:none}
+  .home,.form-layout{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .simulation{gap:12px}
+  .visuals{grid-template-rows:minmax(300px,50vh) auto 155px}
+  .sliders{grid-template-columns:1fr}
+  .telemetry .actions{grid-template-columns:1fr 1fr}
+  .velocity-comparison{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div><span class="brand">CONCORDIA UNIVERSAL</span><h1 id="page-title">Una misión te espera</h1><div class="subtitle" id="page-subtitle">Explora nuevos mundos y pon a prueba la velocidad de escape.</div></div>
+    <span class="tag" id="page-tag">CENTRO DE EXPLORACIÓN</span>
+  </header>
+  <section id="home" class="home">
+    <div class="home-copy"><span class="eyebrow">PROGRAMA DE EXPLORACIÓN ESPACIAL</span><div class="hero-title">Más allá del cielo.<br>Empieza aquí.</div><p class="muted">Elige un destino. Diseña tu lanzamiento. Descubre hasta dónde puede llegar tu cohete.</p><div class="destinations"><span>TIERRA</span><span>LUNA</span><span>MARTE</span><span>JÚPITER</span></div><div><button class="primary" id="start-button">INICIAR MISIÓN &nbsp; ↗</button></div><p class="footer-note" id="audio-home-status">Efectos de sonido disponibles en este navegador</p></div>
+    <img id="cover" class="hero-art" src="assets/tierra-apollo17.jpg" alt="La Tierra vista desde el espacio durante la misión Apolo 17">
+    <span class="image-credit">Imagen: NASA / Apollo 17 · AS17-148-22727</span>
+  </section>
+  <section id="config" class="form-layout hidden">
+    <aside class="card"><h2>Antes de empezar</h2><div style="width:46px;height:3px;background:var(--yellow);margin:13px 0 20px"></div><div class="steps"><div class="step"><b class="step-num">01</b><div><b>Elige destino</b><p>Selecciona un planeta o define uno propio.</p></div></div><div class="step"><b class="step-num">02</b><div><b>Configura el cohete</b><p>Define combustible, empuje, consumo y ángulo.</p></div></div><div class="step"><b class="step-num">03</b><div><b>Observa el vuelo</b><p>Sigue las gráficas, la trayectoria y la telemetría.</p></div></div></div><div class="eyebrow">CONTROLES DURANTE LA SIMULACIÓN</div><p class="key-help">ESPACIO Pausar / reanudar &nbsp; R Reiniciar &nbsp; Q Salir</p></aside>
+    <section class="card"><div class="eyebrow">DATOS DE LA MISIÓN</div><h2 style="margin:5px 0 18px">Parámetros de lanzamiento</h2>
+      <div class="field"><label for="planet">Planeta</label><small class="field-help">El destino cambia la gravedad, la velocidad de escape y la atmósfera.</small><div class="control"><select id="planet"><option>Tierra</option><option>Luna</option><option>Marte</option><option>Jupiter</option><option>Personalizado</option></select></div></div>
+      <div id="custom-fields" class="fields hidden">
+        <div class="field"><label for="planet-mass">Masa del planeta</label><small class="field-help">Más masa implica mayor atracción gravitatoria.</small><div class="control"><input id="planet-mass" value="5.972e24" inputmode="decimal"><span class="unit">kg</span></div></div>
+        <div class="field"><label for="gravity">Gravedad superficial</label><small class="field-help">Gravedad en la superficie; junto con la masa determina el radio del planeta.</small><div class="control"><input id="gravity" value="9.81" inputmode="decimal"><span class="unit">m/s²</span></div></div>
+        <div class="field"><label for="rotation">Velocidad angular</label><small class="field-help">La rotación aporta velocidad inicial al cohete y mueve la atmósfera.</small><div class="control"><input id="rotation" value="7.2921159e-5" inputmode="decimal"><span class="unit">rad/s</span></div></div>
+        <div class="field"><label for="density">Densidad atmosférica</label><small class="field-help">Una atmósfera más densa produce más resistencia al avance.</small><div class="control"><input id="density" value="1.225" inputmode="decimal"><span class="unit">kg/m³</span></div></div>
+        <div class="field"><label for="scale-height">Altura de escala</label><small class="field-help">Indica qué tan rápido disminuye la densidad al ganar altura.</small><div class="control"><input id="scale-height" value="8500" inputmode="decimal"><span class="unit">m</span></div></div>
+      </div>
+      <div class="fields">
+        <div class="field"><label for="dry-mass">Masa seca</label><small class="field-help">Masa del cohete sin combustible; más masa reduce la aceleración.</small><div class="control"><input id="dry-mass" value="50000" inputmode="decimal"><span class="unit">kg</span></div></div>
+        <div class="field"><label for="fuel">Combustible</label><small class="field-help">Cantidad disponible; determina cuánto puede durar la propulsión.</small><div class="control"><input id="fuel" value="500000" inputmode="decimal"><span class="unit">kg</span></div></div>
+        <div class="field"><label for="thrust">Empuje del motor</label><small class="field-help">Fuerza del motor; más empuje aumenta la aceleración.</small><div class="control"><input id="thrust" value="8500000" inputmode="decimal"><span class="unit">N</span></div></div>
+        <div class="field"><label for="consumption">Consumo</label><small class="field-help">Combustible usado por segundo; más consumo agota antes la reserva.</small><div class="control"><input id="consumption" value="350" inputmode="decimal"><span class="unit">kg/s</span></div></div>
+        <div class="field"><label for="angle">Ángulo desde vertical</label><small class="field-help">Dirección del empuje: 0° es vertical; los ángulos positivos inclinan a la derecha.</small><div class="control"><input id="angle" value="0" inputmode="decimal"><span class="unit">grados</span></div></div>
+        <div class="field"><label for="drag">Coeficiente de arrastre</label><small class="field-help">Resistencia aerodinámica; un valor mayor frena más al cohete.</small><div class="control"><input id="drag" value="0.5" inputmode="decimal"><span class="unit">Cd</span></div></div>
+        <div class="field"><label for="area">Área frontal</label><small class="field-help">Superficie expuesta al aire; más área aumenta el arrastre.</small><div class="control"><input id="area" value="10" inputmode="decimal"><span class="unit">m²</span></div></div>
+      </div>
+      <p class="footer-note">El combustible se consume hasta agotarse; el empuje sigue el ángulo seleccionado.</p><div class="error" id="config-error" role="alert"></div>
+      <div class="actions"><button class="primary" id="launch-button">INICIAR SIMULACIÓN</button><button id="back-home">VOLVER AL INICIO</button><button id="open-history">HISTORIAL Y COMPARACIÓN</button></div>
+    </section>
+  </section>
+  <section id="flight" class="simulation hidden">
+    <div class="visuals"><div class="canvas-wrap"><canvas id="flight-canvas" aria-label="Trayectoria del cohete y flechas de empuje, gravedad y resistencia del aire"></canvas><div id="layer-notice" class="layer-notice hidden" role="status" aria-live="polite"></div></div>
+      <div class="sliders"><div class="slider"><label for="speed">VELOCIDAD DE SIMULACIÓN <span id="speed-value">1.5×</span></label><input id="speed" type="range" min="1" max="3" step=".1" value="1.5"></div><div class="camera-controls"><p>Rueda: zoom · Arrastra: cámara · Clic: explotar</p><button type="button" id="reset-camera">CENTRAR VISTA</button></div></div>
+      <canvas id="chart" class="chart" aria-label="Gráficas de altitud y velocidad"></canvas>
+    </div>
+    <aside class="card telemetry"><h2>TELEMETRÍA</h2><div class="status" id="flight-status">EN VUELO</div><div class="metrics">
+      <div class="metric"><small>Tiempo simulado</small><strong id="metric-time">0.0 h</strong></div><div class="metric"><small>Altura actual</small><strong id="metric-height">0 km</strong></div><div class="metric"><small>Altura máxima</small><strong id="metric-max">0 km</strong></div><div class="metric"><small>Velocidad actual</small><strong id="metric-velocity">0.00 km/s</strong></div><div class="metric"><small>Combustible restante</small><strong id="metric-fuel">0 kg</strong></div><div class="metric velocity-compare-metric"><small>Velocidad actual / escape (referencia en superficie)</small><strong id="metric-speed-compare">0.00 / 0.00 km/s</strong><div class="comparison-track" role="progressbar" aria-label="Velocidad actual como porcentaje de la velocidad de escape" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="escape-progress"></span></div><small id="metric-speed-percent">0 % de la velocidad de escape</small></div></div>
+      <p class="eyebrow" style="margin:15px 0 4px;color:var(--muted)">PREDICCIÓN INICIAL / RESULTADO</p><p class="prediction" id="result">Motor activo; trayectoria determinada durante el vuelo.</p><div class="reference" id="reference"></div><p class="footer-note" id="audio-flight-status">Audio activo</p><p class="footer-note">Atajos: ESPACIO pausa, R reinicia, Q vuelve a configuración.</p>
+      <div class="actions"><button class="primary" id="pause-button">PAUSAR</button><button id="reset-button">REINICIAR</button><button id="mute-button" class="wide">SILENCIAR AUDIO</button><button id="configure-button" class="primary wide">VOLVER A CONFIGURAR</button></div>
+    </aside>
+  </section>
+  <section id="history" class="hidden"><div class="table-wrap"><div class="history-actions"><button id="delete-selected-button" class="danger" disabled>ELIMINAR SELECCIONADAS</button><button id="delete-all-button" class="danger" disabled>ELIMINAR TODO</button></div><table><thead><tr><th><input id="select-all-missions" class="history-select-all" type="checkbox" aria-label="Seleccionar todas las misiones"></th><th>Fecha</th><th>Destino</th><th>Altura máxima (km)</th><th>Tiempo (s)</th><th>Velocidad final (km/s)</th><th>Resultado</th><th>Acciones</th></tr></thead><tbody id="history-body"></tbody></table></div><div class="velocity-comparison" aria-labelledby="velocity-comparison-title"><h2 id="velocity-comparison-title">Comparar velocidades finales</h2><label for="compare-first">Primera misión<select id="compare-first"></select></label><label for="compare-second">Segunda misión<select id="compare-second"></select></label><div class="comparison-result" id="comparison-result" aria-live="polite"><div class="comparison-bars"><div class="comparison-bar-row"><span id="comparison-first-name">Misión 1</span><div class="comparison-bar"><span id="comparison-first-bar"></span></div><strong id="comparison-first-speed">—</strong></div><div class="comparison-bar-row"><span id="comparison-second-name">Misión 2</span><div class="comparison-bar"><span id="comparison-second-bar"></span></div><strong id="comparison-second-speed">—</strong></div></div><p class="velocity-comparison-summary" id="comparison-summary">Guarda al menos dos misiones para compararlas.</p></div></div><p class="history-note" id="history-note"></p><div class="actions"><button class="primary" id="export-button">EXPORTAR CSV</button><button id="history-back">VOLVER A LA MISIÓN</button></div></section>
+</main>
+<div id="notification" class="notification hidden" role="status"></div>
+<script>
+"use strict";
+(() => {
+  const G=6.67430e-11, MAX_STEPS=20000, MAX_TIME=7*24*60*60, MAX_WALL_TIME=55, SIMULATION_RATE=30, BOOST_DURATION=1200, EXPLOSION_DURATION=1500, SPACE_VISITOR_LIMIT=8, SPACE_VISITOR_EXPLOSION_MS=700;
+  const ATMOSPHERE_COLORS=["#80cbc4","#64b5f6","#b39ddb","#ffb74d","#ff8a80"];
+  const planets={
+    Tierra:{name:"Tierra",mass:5.972e24,gravity:9.81,rotation:7.2921159e-5,density:1.225,scale:8500},
+    Luna:{name:"Luna",mass:7.342e22,gravity:1.62,rotation:2.6617e-6,density:0,scale:1},
+    Marte:{name:"Marte",mass:6.4171e23,gravity:3.71,rotation:7.088e-5,density:.020,scale:11100},
+    Jupiter:{name:"Jupiter",mass:1.898e27,gravity:24.79,rotation:1.7585e-4,density:.16,scale:27000}
+  };
+  const $=id=>document.getElementById(id);
+  const pages=["home","config","flight","history"];
+  const state={page:"home",flight:null,raf:0,lastFrameTime:0,paused:false,finished:false,muted:false,audio:null,motorNodes:null,motorTimer:0,lastHover:0,notificationTimer:0,layerNoticeTimer:0,camera:{zoom:1,panX:0,panY:0},cameraDrag:null};
+  function showPage(page){
+    state.page=page; document.body.dataset.page=page; pages.forEach(id=>$(id).classList.toggle("hidden",id!==page));
+    const meta={
+      home:["Una misión te espera","Explora nuevos mundos y pon a prueba la velocidad de escape.","CENTRO DE EXPLORACIÓN"],
+      config:["Prepara el lanzamiento","Configura el planeta y las condiciones del despegue.",""],
+      flight:["Simulación en curso","",state.flight?state.flight.planet.name.toUpperCase():""],
+      history:["Historial de misiones","Compara resultados guardados entre ejecuciones y expórtalos a CSV.",""]
+    }[page];
+    $("page-title").textContent=meta[0]; $("page-subtitle").textContent=meta[1]; $("page-tag").textContent=meta[2]; $("page-tag").classList.toggle("hidden",!meta[2]);
+    if(page==="flight"){resizeCanvases();renderFlight();drawChart();}
+  }
+  function number(id,label,{zero=false}={}){
+    const raw=$(id).value.trim().replace(",","."); const value=Number(raw);
+    if(!raw||!Number.isFinite(value)||value<0||(!zero&&value===0))throw Error(`${label} debe ser finito y ${zero?"mayor o igual que cero":"mayor que cero"}.`);
+    return value;
+  }
+  function readPlanet(){
+    const selected=$("planet").value;
+    if(selected!=="Personalizado")return {...planets[selected]};
+    return {name:"Personalizado",mass:number("planet-mass","La masa del planeta"),gravity:number("gravity","La gravedad"),rotation:number("rotation","La velocidad angular",{zero:true}),density:number("density","La densidad atmosférica",{zero:true}),scale:number("scale-height","La altura de escala atmosférica")};
+  }
+  function parameters(p){
+    if(!Number.isFinite(p.density)||p.density<0)throw Error("La densidad atmosférica debe ser finita y no negativa.");
+    if(!Number.isFinite(p.scale)||p.scale<=0)throw Error("La altura de escala atmosférica debe ser positiva.");
+    const mu=G*p.mass,radius=Math.sqrt(mu/p.gravity);
+    if(!Number.isFinite(mu)||mu<=0||!Number.isFinite(radius)||radius<=0)throw Error("Los parámetros del planeta producen valores fuera de rango.");
+    const escape=Math.sqrt(2*mu/radius),rotation=p.rotation*radius;
+    if(!Number.isFinite(escape)||!Number.isFinite(rotation))throw Error("Los parámetros del planeta producen velocidades fuera de rango.");
+    let dt=Math.min(5,2*Math.PI*Math.sqrt(radius**3/mu)/1500);
+    if(!Number.isFinite(dt)||dt<=0)throw Error("No se pudo calcular un paso de tiempo estable.");
+    return {mu,radius,escape,rotation,dt};
+  }
+  function readRocket(){
+    const r={dry:number("dry-mass","La masa seca"),fuel:number("fuel","El combustible"),thrust:number("thrust","El empuje"),consumption:number("consumption","El consumo"),angle:number("angle","El ángulo",{zero:true}),drag:number("drag","El coeficiente de arrastre",{zero:true}),area:number("area","El área frontal")};
+    if(r.angle < -90||r.angle>90)throw Error("El ángulo de lanzamiento debe estar entre -90 y 90 grados.");
+    return r;
+  }
+  function densityAt(altitude,p){if(p.density===0)return 0;return p.density*Math.exp(Math.max(-745,-Math.max(0,altitude)/p.scale));}
+  function acceleration(x,y,vx,vy,mass,thrustFraction,p,r,mu,radius){
+    const rad=Math.hypot(x,y); if(rad===0||mass<=0)throw Error("La posición y la masa del cohete deben ser positivas.");
+    const f=-mu/(rad**3); let ax=f*x,ay=f*y;
+    const dens=densityAt(Math.max(0,rad-radius),p),airX=p.rotation*y,airY=-p.rotation*x;
+    const relX=vx-airX,relY=vy-airY,relative=Math.hypot(relX,relY);
+    if(dens&&relative){const dragFactor=-.5*dens*r.drag*r.area*relative/mass;ax+=dragFactor*relX;ay+=dragFactor*relY;}
+    const angle=r.angle*Math.PI/180,thrustAccel=thrustFraction*r.thrust/mass;
+    return [ax+thrustAccel*Math.sin(angle),ay+thrustAccel*Math.cos(angle)];
+  }
+  function verlet(s,p,r,mu,radius,dt){
+    const [x,y,vx,vy,fuel]=s;
+    if(!s.every(Number.isFinite)||!Number.isFinite(mu)||!Number.isFinite(radius)||!Number.isFinite(dt))throw Error("El estado de simulación debe ser finito.");
+    if(fuel<0||dt<=0||mu<=0||radius<=0)throw Error("El combustible, paso de tiempo y planeta no son válidos.");
+    const burned=Math.min(fuel,r.consumption*dt),newFuel=Math.max(0,fuel-burned),mass=r.dry+(fuel+newFuel)/2;
+    const thrustFraction=burned?burned/(r.consumption*dt):0;
+    const [ax,ay]=acceleration(x,y,vx,vy,mass,thrustFraction,p,r,mu,radius);
+    const nx=x+vx*dt+.5*ax*dt*dt,ny=y+vy*dt+.5*ay*dt*dt;
+    if(Math.hypot(nx,ny)===0)throw Error("El paso de simulación alcanzó el centro del planeta.");
+    const [nax,nay]=acceleration(nx,ny,vx+ax*dt,vy+ay*dt,mass,thrustFraction,p,r,mu,radius);
+    const next=[nx,ny,vx+.5*(ax+nax)*dt,vy+.5*(ay+nay)*dt,newFuel];
+    if(!next.every(Number.isFinite))throw Error("El paso de simulación excedió el rango numérico.");
+    return next;
+  }
+  function physicsStep(s,p,r,mu,radius,dt){
+    if(!Number.isFinite(dt)||dt<=0)throw Error("El paso de tiempo debe ser positivo y finito.");
+    let remaining=dt,substeps=0;
+    while(remaining>Math.max(1e-12,dt*1e-12)){
+      const [x,y,vx,vy,fuel]=s,rad=Math.hypot(x,y),mass=r.dry+fuel;
+      if(rad<=0||mass<=0)throw Error("La posición y la masa del cohete deben ser positivas.");
+      const rel=Math.hypot(vx-p.rotation*y,vy+p.rotation*x),dens=densityAt(rad-radius,p);
+      const dragRate=.5*dens*r.drag*r.area*rel/mass;
+      let step=Math.min(remaining,dragRate>0?.2/dragRate:remaining);
+      const [ax,ay]=acceleration(x,y,vx,vy,mass,fuel>0?1:0,p,r,mu,radius),accel=Math.hypot(ax,ay);
+      if(accel>0)step=Math.min(step,.2*Math.sqrt(rad/accel));
+      if(step<=1e-12)throw Error("El paso adaptativo de simulación es demasiado pequeño.");
+      s=verlet(s,p,r,mu,radius,step); remaining-=step;
+      if(++substeps>5000)throw Error("Se excedió el límite de subpasos adaptativos.");
+    }
+    return s;
+  }
+  function startFlight(){
+    $("config-error").textContent="";
+    try{
+      const planet=readPlanet(),rocket=readRocket(),params=parameters(planet);
+      const kinetic=.5*(rocket.dry+rocket.fuel)*params.rotation**2;
+      if(!Number.isFinite(kinetic))throw Error("Los datos exceden el rango numérico.");
+      clearLayerNotice();
+      state.flight={planet,rocket,...params,x:0,y:params.radius,previousX:0,previousY:params.radius,vx:params.rotation,vy:0,fuel:rocket.fuel,time:0,steps:0,accumulator:0,activeWallTime:0,maxHeight:0,trajectory:[],samples:[],layers:atmosphereLayers(planet),layerIndex:0,layerEnteredAt:0,visitors:[],visitorSpawnIn:.5,visualLimit:5,missionSaved:false,boostStartedAt:null,explosionStartedAt:null,result:"Motor activo; trayectoria determinada durante el vuelo."};
+      state.paused=false;state.finished=false;
+      state.camera={zoom:1,panX:0,panY:0};state.cameraDrag=null;
+      state.lastFrameTime=0;$("speed").value="1.5";$("speed-value").textContent="1.5×";
+      $("pause-button").textContent="PAUSAR";$("pause-button").disabled=false;
+      $("flight-status").textContent="EN VUELO";$("flight-status").style.color="var(--green)";
+      $("mute-button").textContent=state.muted?"ACTIVAR AUDIO":"SILENCIAR AUDIO";
+      $("reference").textContent=`Escape de referencia: ${(params.escape/1000).toFixed(2)} km/s\nEnergía cinética inicial: ${kinetic.toExponential(2)} J\nCombustión estimada: ${(rocket.fuel/rocket.consumption/60).toFixed(1)} min`;
+      showPage("flight");updateTelemetry();playSound("launch");state.raf=requestAnimationFrame(tick);
+    }catch(error){$("config-error").textContent=error.message;}
+  }
+  function resizeCanvases(){
+    for(const canvas of [$("flight-canvas"),$("chart")]){
+      const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);
+      const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    }
+  }
+  function context(id){const c=$(id),ctx=c.getContext("2d");ctx.setTransform(c.width/(c.clientWidth||1),0,0,c.height/(c.clientHeight||1),0,0);return {ctx,w:c.clientWidth,h:c.clientHeight};}
+  function seeded(seed){let n=seed>>>0;return()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};}
+  function drawRocket(ctx,x,y,angle=0,scale=1,boost=0){
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
+    const flameLength=29+boost*65,flame=ctx.createLinearGradient(0,8,0,flameLength);flame.addColorStop(0,"#fffbd1");flame.addColorStop(.22,"#80cbc4");flame.addColorStop(.62,"#36a8a0");flame.addColorStop(1,"rgba(38,166,154,0)");
+    ctx.shadowColor="#80cbc4";ctx.shadowBlur=9+boost*18;ctx.fillStyle=flame;
+    ctx.beginPath();ctx.moveTo(-3.4,7);ctx.quadraticCurveTo(-3.2,17+boost*8,-1,flameLength*.72);ctx.lineTo(0,flameLength);ctx.lineTo(1,flameLength*.72);ctx.quadraticCurveTo(3.2,17+boost*8,3.4,7);ctx.closePath();ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle="#d87a69";ctx.strokeStyle="#f1b1a2";ctx.lineWidth=.7;
+    ctx.beginPath();ctx.moveTo(-5,2);ctx.lineTo(-11,12);ctx.lineTo(-4,9);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(5,2);ctx.lineTo(11,12);ctx.lineTo(4,9);ctx.closePath();ctx.fill();ctx.stroke();
+    const hull=ctx.createLinearGradient(-7,0,7,0);hull.addColorStop(0,"#91a4ab");hull.addColorStop(.28,"#f5f8f6");hull.addColorStop(.72,"#dce8e7");hull.addColorStop(1,"#71858c");
+    ctx.fillStyle=hull;ctx.strokeStyle="#f5f7f8";ctx.lineWidth=.9;
+    ctx.beginPath();ctx.moveTo(0,-22);ctx.quadraticCurveTo(7,-14,7,-4);ctx.lineTo(6.5,7);ctx.quadraticCurveTo(0,10,-6.5,7);ctx.lineTo(-7,-4);ctx.quadraticCurveTo(-7,-14,0,-22);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#607d8b";ctx.fillRect(-6.4,3.5,12.8,1.4);
+    ctx.fillStyle="#80cbc4";ctx.fillRect(-5.7,5.6,11.4,1.2);
+    ctx.strokeStyle="#a8b8ba";ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(-3.5,-15);ctx.lineTo(-3.5,2);ctx.moveTo(3.5,-15);ctx.lineTo(3.5,2);ctx.stroke();
+    ctx.fillStyle="#d87a69";ctx.beginPath();ctx.moveTo(-5.7,5.5);ctx.lineTo(-5.3,10);ctx.lineTo(-2,9);ctx.lineTo(-2.8,6);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(5.7,5.5);ctx.lineTo(5.3,10);ctx.lineTo(2,9);ctx.lineTo(2.8,6);ctx.closePath();ctx.fill();
+    const glass=ctx.createRadialGradient(-1.3,-7.2,.3,0,-6.4,4.1);glass.addColorStop(0,"#efffff");glass.addColorStop(.24,"#a8e7e4");glass.addColorStop(.7,"#408f9b");glass.addColorStop(1,"#263238");
+    ctx.fillStyle=glass;ctx.strokeStyle="#f5f7f8";ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(0,-6.5,3.1,3.7,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#ffffffa8";ctx.beginPath();ctx.ellipse(-1,-7.8,.8,1.3,-.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#607d8b";ctx.fillRect(-1.7,-1.7,3.4,1.2);
+    ctx.restore();
+  }
+  function drawExplosion(ctx,x,y,progress,zoom){
+    ctx.save();ctx.translate(x,y);ctx.scale(zoom,zoom);
+    const flash=Math.max(0,1-progress*3.5),fireFade=Math.max(0,1-progress/.62),fireProgress=Math.min(1,progress/.38),fireRadius=10+fireProgress*54;
+    const glow=ctx.createRadialGradient(0,0,0,0,0,26+progress*55);glow.addColorStop(0,`rgba(255,250,220,${flash})`);glow.addColorStop(.22,`rgba(255,190,75,${flash*.9})`);glow.addColorStop(.62,`rgba(255,84,38,${flash*.5})`);glow.addColorStop(1,"rgba(255,55,24,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,82,0,Math.PI*2);ctx.fill();
+    const fire=ctx.createRadialGradient(-fireRadius*.2,-fireRadius*.2,1,0,0,fireRadius);fire.addColorStop(0,`rgba(255,255,235,${fireFade})`);fire.addColorStop(.28,`rgba(255,219,112,${fireFade})`);fire.addColorStop(.66,`rgba(255,105,42,${fireFade*.9})`);fire.addColorStop(1,"rgba(213,51,30,0)");ctx.fillStyle=fire;ctx.beginPath();ctx.arc(0,0,fireRadius,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<2;i++){
+      const elapsed=progress-i*.14;if(elapsed<0)continue;const ringProgress=elapsed/.82;if(ringProgress>1)continue;
+      ctx.globalAlpha=(1-ringProgress)*.75;ctx.strokeStyle=i?"#ffbd68":"#fff0bd";ctx.lineWidth=3*(1-ringProgress)+.5;ctx.beginPath();ctx.arc(0,0,8+ringProgress*128,0,Math.PI*2);ctx.stroke();
+    }
+    const rand=seeded(93);for(let i=0;i<42;i++){
+      const angle=rand()*Math.PI*2,speed=38+rand()*125,size=1+rand()*2.5,delay=rand()*.06,life=Math.max(0,Math.min(1,(progress-delay)/(1-delay)));
+      if(progress<delay)continue;
+      const distance=speed*life,px=Math.cos(angle)*distance,py=Math.sin(angle)*distance,tail=5+size*5,alpha=(1-life)**1.5;
+      ctx.globalAlpha=alpha;ctx.strokeStyle=["#fff4c2","#ffc15c","#ff7542","#e64e38","#cfd8dc"][i%5];ctx.lineWidth=size;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(px-Math.cos(angle)*tail,py-Math.sin(angle)*tail);ctx.lineTo(px,py);ctx.stroke();
+      if(i%4===0){ctx.fillStyle="#59666a";ctx.globalAlpha=alpha*.55;ctx.beginPath();ctx.arc(px*.45,py*.45,2+life*3,0,Math.PI*2);ctx.fill();}
+    }
+    ctx.restore();
+  }
+  function drawVisitorExplosion(ctx,visitor,now){
+    const progress=Math.min(1,(now-visitor.explodeAt)/SPACE_VISITOR_EXPLOSION_MS),radius=(8+progress*23)*visitor.scale;
+    ctx.save();ctx.translate(visitor.x,visitor.y);
+    const glow=ctx.createRadialGradient(0,0,0,0,0,radius*1.7);glow.addColorStop(0,`rgba(255,255,225,${1-progress})`);glow.addColorStop(.35,`rgba(255,174,74,${.85*(1-progress)})`);glow.addColorStop(1,"rgba(255,74,38,0)");
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,radius*1.7,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<9;i++){
+      const angle=i*Math.PI*2/9+visitor.phase,distance=radius*progress,sx=Math.cos(angle)*distance,sy=Math.sin(angle)*distance;
+      ctx.globalAlpha=1-progress;ctx.strokeStyle=i%2?"#fff0ad":"#ff7043";ctx.lineWidth=2*visitor.scale;ctx.beginPath();ctx.moveTo(sx-Math.cos(angle)*7*visitor.scale,sy-Math.sin(angle)*7*visitor.scale);ctx.lineTo(sx,sy);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawSpaceVisitor(ctx,visitor,now){
+    if(visitor.explodeAt!==null){drawVisitorExplosion(ctx,visitor,now);return;}
+    ctx.save();ctx.translate(visitor.x,visitor.y);ctx.rotate(visitor.kind==="ufo"?Math.sin(now/500+visitor.phase)*.08:visitor.angle);ctx.scale(visitor.scale,visitor.scale);
+    if(visitor.kind==="ufo"){
+      ctx.globalAlpha=.22;ctx.fillStyle="#80cbc4";ctx.beginPath();ctx.ellipse(0,8,18,4,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      const saucer=ctx.createLinearGradient(0,-2,0,8);saucer.addColorStop(0,"#ecf5f2");saucer.addColorStop(.5,"#82979b");saucer.addColorStop(1,"#35474f");
+      ctx.fillStyle=saucer;ctx.strokeStyle="#d8e6e3";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,3,18,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#80cbc4";for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(i*6,5,1.3,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle="#386e6b";ctx.strokeStyle="#9de0c8";ctx.beginPath();ctx.ellipse(0,-2,8,7,0,Math.PI,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#83c879";ctx.beginPath();ctx.arc(0,-6,4.4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#f2ffff";ctx.beginPath();ctx.ellipse(-1.6,-6.2,1.2,1.8,-.2,0,Math.PI*2);ctx.ellipse(1.6,-6.2,1.2,1.8,.2,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#173637";ctx.beginPath();ctx.arc(-1.6,-6.2,.55,0,Math.PI*2);ctx.arc(1.6,-6.2,.55,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#d9ffd2";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(1,-13);ctx.stroke();ctx.fillStyle="#f4c95d";ctx.beginPath();ctx.arc(1,-13,.8,0,Math.PI*2);ctx.fill();
+    }else{
+      const exhaust=ctx.createLinearGradient(-24,0,-12,0);exhaust.addColorStop(0,"rgba(255,157,76,0)");exhaust.addColorStop(.7,"#ffbd67");exhaust.addColorStop(1,"#fff4c2");
+      ctx.fillStyle=exhaust;ctx.beginPath();ctx.moveTo(-12,-3);ctx.lineTo(-25,0);ctx.lineTo(-12,3);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#697f89";ctx.strokeStyle="#d9e8e7";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(-13,-3);ctx.lineTo(-8,-9);ctx.lineTo(-1,-5);ctx.lineTo(10,-6);ctx.lineTo(16,0);ctx.lineTo(10,6);ctx.lineTo(-1,5);ctx.lineTo(-8,9);ctx.lineTo(-13,3);ctx.closePath();ctx.fill();ctx.stroke();
+      const hull=ctx.createLinearGradient(0,-6,0,6);hull.addColorStop(0,"#f1f5ee");hull.addColorStop(.5,"#83989d");hull.addColorStop(1,"#3d515a");
+      ctx.fillStyle=hull;ctx.beginPath();ctx.moveTo(-12,-3);ctx.lineTo(-5,-5);ctx.lineTo(11,-4);ctx.lineTo(16,0);ctx.lineTo(11,4);ctx.lineTo(-5,5);ctx.lineTo(-12,3);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#80cbc4";ctx.strokeStyle="#d5ffff";ctx.beginPath();ctx.ellipse(2,-1,4,2.4,-.08,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#f4c95d";for(const x of [-7,8]){ctx.beginPath();ctx.arc(x,0,1.2,0,Math.PI*2);ctx.fill();}
+    }
+    ctx.restore();
+  }
+  function screenToScene(x,y,w,h){
+    const zoom=state.camera.zoom;
+    return [(x-state.camera.panX-w/2)/zoom+w/2,(y-state.camera.panY-h/2)/zoom+h/2];
+  }
+  function spawnSpaceVisitor(f,w,h){
+    const side=Math.floor(Math.random()*4),margin=38,speed=30+Math.random()*38;
+    let screenX,screenY,vx,vy;
+    if(side===0){screenX=-margin;screenY=Math.random()*h;vx=speed;vy=(Math.random()-.5)*18;}
+    else if(side===1){screenX=w+margin;screenY=Math.random()*h;vx=-speed;vy=(Math.random()-.5)*18;}
+    else if(side===2){screenX=Math.random()*w;screenY=-margin;vx=(Math.random()-.5)*18;vy=speed;}
+    else{screenX=Math.random()*w;screenY=h+margin;vx=(Math.random()-.5)*18;vy=-speed;}
+    const [x,y]=screenToScene(screenX,screenY,w,h),kind=Math.random()<.48?"ufo":"ship",scale=.72+Math.random()*.42;
+    f.visitors.push({kind,x,y,vx:vx/state.camera.zoom,vy:vy/state.camera.zoom,angle:Math.atan2(vy,vx),scale,phase:Math.random()*Math.PI*2,explodeAt:null});
+  }
+  function updateSpaceVisitors(f,elapsed,w,h){
+    const now=performance.now();f.visitorSpawnIn-=elapsed;
+    if(f.visitorSpawnIn<=0){if(f.visitors.length<SPACE_VISITOR_LIMIT)spawnSpaceVisitor(f,w,h);f.visitorSpawnIn=1.15+Math.random()*1.25;}
+    f.visitors=f.visitors.filter(visitor=>{
+      if(visitor.explodeAt!==null)return now-visitor.explodeAt<SPACE_VISITOR_EXPLOSION_MS;
+      visitor.x+=visitor.vx*elapsed;visitor.y+=visitor.vy*elapsed;
+      const screenX=state.camera.panX+w/2+(visitor.x-w/2)*state.camera.zoom,screenY=state.camera.panY+h/2+(visitor.y-h/2)*state.camera.zoom;
+      return screenX>=-70&&screenX<=w+70&&screenY>=-70&&screenY<=h+70;
+    });
+  }
+  function atmosphereLayers(planet){
+    if(planet.name==="Tierra")return [
+      {name:"TROPOSFERA",min:0,max:12000,range:"0–12 km"},
+      {name:"ESTRATOSFERA",min:12000,max:50000,range:"12–50 km"},
+      {name:"MESOSFERA",min:50000,max:85000,range:"50–85 km"},
+      {name:"TERMOSFERA",min:85000,max:600000,range:"85–600 km"},
+      {name:"EXOSFERA",min:600000,max:Infinity,visualMax:10000000,range:">600 km"}
+    ];
+    if(planet.name==="Marte")return [
+      {name:"TROPOSFERA",min:0,max:40000,range:"0–40 km"},
+      {name:"MESOSFERA",min:40000,max:100000,range:"40–100 km"},
+      {name:"TERMOSFERA",min:100000,max:200000,range:"100–200 km"},
+      {name:"EXOSFERA",min:200000,max:Infinity,visualMax:2000000,range:">200 km"}
+    ];
+    return planet.density>0?[{name:"ATMÓSFERA",min:0,max:Infinity,visualMax:10000000,range:""}]:[];
+  }
+  function layerBoundaryHeight(layer){return Number.isFinite(layer.max)?layer.max:(Number.isFinite(layer.visualMax)?layer.visualMax:Infinity);}
+  function atmosphereExitHeight(layers){const last=layers[layers.length-1];return last?layerBoundaryHeight(last):600000;}
+  function formatLayerDuration(seconds){const minutes=Math.floor(seconds/60),remainder=(seconds-minutes*60).toFixed(1);return minutes?`${minutes} min ${remainder} s`:`${remainder} s`;}
+  function showLayerNotice(message){
+    const notice=$("layer-notice");notice.textContent=message;notice.classList.remove("hidden");
+    clearTimeout(state.layerNoticeTimer);state.layerNoticeTimer=setTimeout(()=>{notice.classList.add("hidden");state.layerNoticeTimer=0;},4500);
+  }
+  function clearLayerNotice(){clearTimeout(state.layerNoticeTimer);state.layerNoticeTimer=0;$("layer-notice").classList.add("hidden");}
+  function passAtmosphereLayers(f,previousHeight,height){
+    while(f.layerIndex<f.layers.length){
+      const layer=f.layers[f.layerIndex],boundary=layerBoundaryHeight(layer);
+      if(!Number.isFinite(boundary)||previousHeight>=boundary||height<boundary)break;
+      const crossingFraction=(boundary-previousHeight)/(height-previousHeight),crossingTime=f.time-f.dt*(1-crossingFraction);
+      const duration=Math.max(0,crossingTime-f.layerEnteredAt);
+      f.layerIndex++;f.layerEnteredAt=crossingTime;
+      showLayerNotice(`${layer.name} superada · ${formatLayerDuration(duration)} en esta capa`);playSound("layer");
+    }
+  }
+  function drawFlightReadouts(ctx,w,h,planet,height,layers=atmosphereLayers(planet)){
+    const meters=Math.floor(height/1000)*1000,step=height<100000?1000:height<1000000?10000:height<10000000?100000:1000000;
+    ctx.fillStyle="#b0bec5";ctx.font="bold 9px Segoe UI";ctx.fillText("ALTITUD",16,38);
+    ctx.fillStyle="#80cbc4";ctx.font="bold 12px Segoe UI";ctx.fillText(meters.toLocaleString("es-ES")+" m",16,56);
+    const centerY=Math.max(110,Math.min(h-85,h*.52)),rulerX=88;
+    ctx.strokeStyle="#607d8b";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(rulerX,centerY-56);ctx.lineTo(rulerX,centerY+56);ctx.stroke();
+    ctx.font="9px Segoe UI";ctx.textAlign="right";
+    for(let i=-2;i<=2;i++){
+      const value=meters+i*step,y=centerY-i*25;if(value<0||y<78||y>h-35)continue;
+      ctx.strokeStyle=i===0?"#80cbc4":"#607d8b";ctx.lineWidth=i===0?2:1;ctx.beginPath();ctx.moveTo(rulerX-(i===0?12:7),y);ctx.lineTo(rulerX,y);ctx.stroke();
+      ctx.fillStyle=i===0?"#80cbc4":"#b0bec5";ctx.fillText(value.toLocaleString("es-ES")+" m",rulerX-15,y+3);
+    }
+    ctx.textAlign="left";
+    const panelW=Math.min(174,Math.max(132,w*.39)),panelX=w-panelW-12,panelY=12,rowHeight=19,panelH=layers.length?25+layers.length*rowHeight:57;
+    ctx.fillStyle="#263238e8";ctx.fillRect(panelX,panelY,panelW,panelH);ctx.strokeStyle="#80cbc455";ctx.lineWidth=1;ctx.strokeRect(panelX,panelY,panelW,panelH);
+    ctx.fillStyle="#b0bec5";ctx.font="bold 8px Segoe UI";ctx.fillText("CAPAS ATMOSFÉRICAS",panelX+8,panelY+15);
+    if(!layers.length){ctx.fillStyle="#80cbc4";ctx.font="bold 10px Segoe UI";ctx.fillText("SIN ATMÓSFERA",panelX+8,panelY+39);return;}
+    const activeIndex=layers.findIndex(layer=>height>=layer.min&&height<layerBoundaryHeight(layer));
+    layers.forEach((layer,index)=>{
+      const y=panelY+23+index*rowHeight;
+      if(index===activeIndex){ctx.fillStyle="#80cbc4";ctx.fillRect(panelX+5,y,panelW-10,rowHeight-1);ctx.fillStyle="#263238";}else ctx.fillStyle="#cfd8dc";
+      ctx.fillStyle=ATMOSPHERE_COLORS[index%ATMOSPHERE_COLORS.length];ctx.fillRect(panelX+8,y+5,4,8);
+      ctx.fillStyle=index===activeIndex?"#263238":"#cfd8dc";ctx.font=`${index===activeIndex?"bold ":""}8px Segoe UI`;ctx.fillText(layer.name,panelX+17,y+12);
+      if(layer.range){ctx.textAlign="right";ctx.font="7px Segoe UI";ctx.fillText(layer.range,panelX+panelW-8,y+12);ctx.textAlign="left";}
+    });
+  }
+  function drawForceArrow(ctx,x,y,dx,dy,color,label,force,maxForce){
+    const direction=Math.hypot(dx,dy),length=force>0?22+24*Math.sqrt(force/maxForce):14;
+    if(direction){dx/=direction;dy/=direction;}else{dx=0;dy=1;}
+    const endX=x+dx*length,endY=y+dy*length,head=6;
+    ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.lineCap="round";
+    if(force===0)ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(endX,endY);ctx.stroke();ctx.setLineDash([]);
+    const angle=Math.atan2(dy,dx);ctx.beginPath();ctx.moveTo(endX,endY);
+    ctx.lineTo(endX-head*Math.cos(angle-.48),endY-head*Math.sin(angle-.48));
+    ctx.lineTo(endX-head*Math.cos(angle+.48),endY-head*Math.sin(angle+.48));ctx.closePath();ctx.fill();
+    const verticalUp=dy<-.7&&Math.abs(dx)<.25;
+    ctx.font="bold 8px Segoe UI";ctx.textAlign=verticalUp?"center":dx<-.25?"right":"left";ctx.textBaseline="middle";
+    ctx.fillText(label,verticalUp?endX:endX+(dx<-.25?-4:4),verticalUp?endY+12:endY-5);ctx.restore();
+  }
+  function renderFlight(){
+    if(!state.flight||state.page!=="flight")return;
+    const {ctx,w,h}=context("flight-canvas"),f=state.flight,cx=w/2,cy=h/2;
+    const space=ctx.createLinearGradient(0,0,w,h);space.addColorStop(0,"#172126");space.addColorStop(.55,"#1b2b30");space.addColorStop(1,"#10191e");ctx.fillStyle=space;ctx.fillRect(0,0,w,h);
+    const interpolation=state.finished?1:Math.min(1,f.accumulator/f.dt),renderX=f.previousX+(f.x-f.previousX)*interpolation,renderY=f.previousY+(f.y-f.previousY)*interpolation;
+    const height=Math.max(0,Math.hypot(renderX,renderY)-f.radius),zoom=state.camera.zoom,boostProgress=f.boostStartedAt===null?0:Math.min(1,Math.max(0,(performance.now()-f.boostStartedAt)/BOOST_DURATION));ctx.save();ctx.translate(state.camera.panX,state.camera.panY);ctx.translate(cx,cy);ctx.scale(zoom,zoom);ctx.translate(-cx,-cy);
+    const rand=seeded(17);for(let i=0;i<110;i++){ctx.fillStyle=["#607d8b","#80cbc4","#cfd8dc"][Math.floor(rand()*3)];ctx.globalAlpha=.35+rand()*.55;ctx.fillRect(8+rand()*(w-16),8+rand()*(h-16),1+rand(),1+rand());}ctx.globalAlpha=1;
+    const layers=f.layers,atmosphereExit=atmosphereExitHeight(layers);
+    const launchSurfaceY=h*.22,launchPlanetPx=Math.min(h*.27,w*.22),launchTravelLimit=Math.min(h*.1,w*.08),launchScale=launchPlanetPx/f.radius;
+    const launchProgress=Math.min(1,Math.log1p(height/1000)/Math.log1p(atmosphereExit/1000)),blendInput=Math.min(1,Math.max(0,(height-atmosphereExit)/1400000)),cameraBlend=blendInput*blendInput*(3-2*blendInput);
+    const orbitAnchorY=h*.18,orbitPlanetPx=Math.min(50,Math.max(33,Math.min(w,h)*.13)),orbitScale=orbitPlanetPx/f.radius;
+    const closePlanetX=cx-renderX*launchScale,closePlanetY=launchSurfaceY+launchPlanetPx+launchTravelLimit*launchProgress;
+    const orbitPlanetX=cx-renderX*orbitScale,orbitPlanetY=orbitAnchorY+renderY*orbitScale;
+    const planetPx=launchPlanetPx+(orbitPlanetPx-launchPlanetPx)*cameraBlend;
+    const trackedPlanetX=closePlanetX+(orbitPlanetX-closePlanetX)*cameraBlend,planetY=closePlanetY+(orbitPlanetY-closePlanetY)*cameraBlend;
+    const rocketScreenY=launchSurfaceY-18+(orbitAnchorY-(launchSurfaceY-18))*cameraBlend;
+    const visualPx=Math.min(planetPx*5,Math.max(planetPx,Math.min(w,h)/2-15));
+    const screenPoint=(x,y)=>{
+      const altitude=Math.max(0,Math.hypot(x,y)-f.radius),altitudeProgress=Math.min(1,Math.log1p(altitude/1000)/Math.log1p(atmosphereExit/1000));
+      const closeX=cx+(x-renderX)*launchScale,closeY=launchSurfaceY+launchTravelLimit*(launchProgress-altitudeProgress),orbitX=cx+(x-renderX)*orbitScale,orbitY=orbitAnchorY-(y-renderY)*orbitScale;
+      return [closeX+(orbitX-closeX)*cameraBlend,closeY+(orbitY-closeY)*cameraBlend];
+    };
+    ctx.save();ctx.globalAlpha=.62;ctx.setLineDash([6,7]);
+    layers.forEach((layer,index)=>{
+      const boundaryHeight=Number.isFinite(layer.max)?layer.max:layer.visualMax;
+      if(!boundaryHeight)return;
+      const boundaryProgress=Math.min(1,Math.log1p(boundaryHeight/1000)/Math.log1p(atmosphereExit/1000));
+      const closeRadius=launchPlanetPx+launchTravelLimit*boundaryProgress,orbitRadius=orbitPlanetPx+boundaryHeight*orbitScale;
+      const boundaryRadius=closeRadius+(orbitRadius-closeRadius)*cameraBlend;
+      ctx.strokeStyle=ATMOSPHERE_COLORS[index%ATMOSPHERE_COLORS.length];ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(trackedPlanetX,planetY,boundaryRadius,0,Math.PI*2);ctx.stroke();
+    });
+    ctx.restore();
+    ctx.strokeStyle="#607d8b66";ctx.setLineDash([3,7]);ctx.lineWidth=1;ctx.beginPath();ctx.arc(trackedPlanetX,planetY,visualPx,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    const atmosphere=ctx.createRadialGradient(trackedPlanetX,planetY,planetPx*.88,trackedPlanetX,planetY,planetPx+9);atmosphere.addColorStop(0,"#80cbc400");atmosphere.addColorStop(.72,"#80cbc455");atmosphere.addColorStop(1,"#80cbc400");ctx.fillStyle=atmosphere;ctx.beginPath();ctx.arc(trackedPlanetX,planetY,planetPx+9,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#80cbc4a8";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(trackedPlanetX,planetY,planetPx+3,0,Math.PI*2);ctx.stroke();
+    const colors={Tierra:["#176b83","#6aab71"],Luna:["#858e92","#c0c6c3"],Marte:["#a94738","#dc7957"],Jupiter:["#b56d42","#e0ae70"],Personalizado:["#4a5e70","#8497a0"]},[base,detail]=colors[f.planet.name]||colors.Personalizado;
+    const globe=ctx.createRadialGradient(trackedPlanetX-planetPx*.38,planetY-planetPx*.48,planetPx*.08,trackedPlanetX,planetY,planetPx*1.12);globe.addColorStop(0,detail);globe.addColorStop(.35,base);globe.addColorStop(1,"#10191e");
+    ctx.fillStyle=globe;ctx.beginPath();ctx.arc(trackedPlanetX,planetY,planetPx,0,Math.PI*2);ctx.fill();
+    ctx.save();ctx.beginPath();ctx.arc(trackedPlanetX,planetY,planetPx,0,Math.PI*2);ctx.clip();ctx.translate(trackedPlanetX,planetY);ctx.scale(planetPx,planetPx);
+    if(f.planet.name==="Tierra"){
+      ctx.fillStyle="#78a96c";ctx.strokeStyle="#b6d38d";ctx.lineWidth=.012;
+      ctx.beginPath();ctx.moveTo(-.88,-.28);ctx.bezierCurveTo(-.83,-.43,-.78,-.62,-.61,-.68);ctx.lineTo(-.48,-.64);ctx.lineTo(-.43,-.55);ctx.lineTo(-.34,-.53);ctx.lineTo(-.31,-.43);ctx.lineTo(-.39,-.37);ctx.lineTo(-.45,-.25);ctx.lineTo(-.56,-.2);ctx.lineTo(-.61,-.08);ctx.lineTo(-.69,-.12);ctx.lineTo(-.75,-.25);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-.56,-.08);ctx.bezierCurveTo(-.48,-.04,-.42,.02,-.38,.13);ctx.lineTo(-.3,.19);ctx.lineTo(-.34,.27);ctx.lineTo(-.42,.21);ctx.lineTo(-.48,.13);ctx.lineTo(-.55,.1);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-.3,.14);ctx.bezierCurveTo(-.21,.2,-.18,.3,-.19,.4);ctx.lineTo(-.24,.57);ctx.lineTo(-.3,.76);ctx.lineTo(-.36,.63);ctx.lineTo(-.39,.48);ctx.lineTo(-.43,.34);ctx.lineTo(-.4,.22);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-.25,-.43);ctx.bezierCurveTo(-.2,-.56,-.08,-.59,.01,-.53);ctx.lineTo(.08,-.49);ctx.lineTo(.04,-.42);ctx.lineTo(-.06,-.4);ctx.lineTo(-.13,-.34);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-.11,-.34);ctx.bezierCurveTo(.04,-.39,.12,-.36,.2,-.31);ctx.lineTo(.34,-.33);ctx.lineTo(.49,-.29);ctx.lineTo(.62,-.22);ctx.lineTo(.72,-.1);ctx.lineTo(.62,-.02);ctx.lineTo(.49,-.06);ctx.lineTo(.42,.04);ctx.lineTo(.34,.02);ctx.lineTo(.29,-.08);ctx.lineTo(.19,-.1);ctx.lineTo(.13,-.2);ctx.lineTo(.02,-.17);ctx.lineTo(-.04,-.24);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(.04,-.15);ctx.bezierCurveTo(.18,-.12,.22,-.01,.19,.09);ctx.lineTo(.14,.25);ctx.lineTo(.08,.38);ctx.lineTo(.02,.46);ctx.lineTo(-.04,.36);ctx.lineTo(-.08,.22);ctx.lineTo(-.13,.1);ctx.lineTo(-.12,-.02);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(.49,.38);ctx.bezierCurveTo(.58,.32,.73,.34,.79,.43);ctx.lineTo(.72,.53);ctx.lineTo(.61,.55);ctx.lineTo(.52,.49);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-.3,-.78);ctx.bezierCurveTo(-.22,-.86,-.1,-.84,-.04,-.77);ctx.lineTo(-.09,-.68);ctx.lineTo(-.22,-.67);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#dcebd0";ctx.globalAlpha=.88;
+      ctx.beginPath();ctx.moveTo(-.24,-.88);ctx.quadraticCurveTo(-.19,-.98,-.05,-.99);ctx.quadraticCurveTo(.12,-.98,.25,-.88);ctx.quadraticCurveTo(.12,-.91,.01,-.9);ctx.quadraticCurveTo(-.12,-.91,-.24,-.88);ctx.fill();
+      ctx.beginPath();ctx.moveTo(-.29,.87);ctx.quadraticCurveTo(-.16,.96,.02,.98);ctx.quadraticCurveTo(.19,.96,.31,.87);ctx.quadraticCurveTo(.17,.91,.02,.91);ctx.quadraticCurveTo(-.15,.91,-.29,.87);ctx.fill();ctx.globalAlpha=1;
+      ctx.strokeStyle="#f1f6e8";ctx.lineWidth=.008;ctx.beginPath();ctx.moveTo(-.16,-.92);ctx.quadraticCurveTo(.01,-.95,.18,-.91);ctx.moveTo(-.18,.91);ctx.quadraticCurveTo(.01,.95,.2,.91);ctx.stroke();
+      ctx.globalAlpha=.48;ctx.strokeStyle="#d6e5a5";ctx.lineWidth=.008;ctx.lineCap="round";
+      for(const path of [[[-.79,-.36],[-.7,-.31],[-.63,-.34]],[[-.51,-.47],[-.44,-.4],[-.37,-.42]],[[-.38,.3],[-.31,.37],[-.28,.46]],[[-.29,.49],[-.27,.59],[-.31,.67]],[[-.05,-.3],[.03,-.31],[.09,-.27]],[[.21,-.25],[.29,-.2],[.35,-.22]],[[.4,-.17],[.48,-.12],[.55,-.14]],[[.04,.04],[.1,.12],[.09,.2]]]){
+        ctx.beginPath();ctx.moveTo(...path[0]);ctx.quadraticCurveTo(...path[1],...path[2]);ctx.stroke();
+      }
+      ctx.globalAlpha=.56;ctx.strokeStyle="#e8f2f1";ctx.lineWidth=.018;
+      for(const cloud of [[[-.82,.35],[-.58,.22],[-.41,.3],[-.25,.25]],[[-.2,-.08],[-.02,-.02],[.04,.1],[.22,.13]],[[.23,.57],[.36,.46],[.55,.49],[.68,.37]],[[-.1,.68],[.08,.61],[.22,.68],[.34,.62]],[[-.75,.48],[-.65,.4],[-.56,.43],[-.48,.5]],[[.3,-.54],[.43,-.61],[.55,-.56],[.66,-.48]],[[-.48,.68],[-.36,.62],[-.25,.65],[-.17,.72]]]){
+        ctx.beginPath();ctx.moveTo(...cloud[0]);ctx.bezierCurveTo(...cloud[1],...cloud[2],...cloud[3]);ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+    }else if(f.planet.name==="Jupiter"){
+      const bands=["#d9b786","#a96948","#edc996","#92523d","#d5a574","#a85d43"];
+      bands.forEach((color,i)=>{const y=-.82+i*.29;ctx.fillStyle=color;ctx.globalAlpha=i%2?.72:.9;ctx.beginPath();ctx.moveTo(-1,y);ctx.quadraticCurveTo(-.25,y+.11,0,y+.02);ctx.quadraticCurveTo(.48,y-.09,1,y+.04);ctx.lineTo(1,y+.15);ctx.quadraticCurveTo(.45,y+.07,0,y+.17);ctx.quadraticCurveTo(-.5,y+.26,-1,y+.13);ctx.closePath();ctx.fill();});
+      ctx.globalAlpha=.32;ctx.strokeStyle="#fff0d0";ctx.lineWidth=.008;
+      for(let i=0;i<10;i++){const y=-.78+i*.17;ctx.beginPath();ctx.moveTo(-1,y);ctx.bezierCurveTo(-.48,y-.055,-.12,y+.05,.28,y-.015);ctx.bezierCurveTo(.58,y-.06,.82,y+.045,1,y+.01);ctx.stroke();}
+      ctx.globalAlpha=1;ctx.fillStyle="#b85b45";ctx.beginPath();ctx.ellipse(.38,.31,.2,.1,-.15,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#f1c697";ctx.lineWidth=.025;ctx.stroke();
+      ctx.globalAlpha=.55;ctx.strokeStyle="#f1c697";ctx.lineWidth=.012;ctx.beginPath();ctx.ellipse(.38,.31,.15,.065,-.15,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+      ctx.globalAlpha=.7;ctx.fillStyle="#8d4e3e";ctx.beginPath();ctx.ellipse(-.48,-.3,.09,.045,.18,0,Math.PI*2);ctx.fill();ctx.fillStyle="#e9c58f";ctx.beginPath();ctx.ellipse(.02,-.02,.06,.035,-.2,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#f0d7b1";ctx.lineWidth=.009;ctx.beginPath();ctx.ellipse(-.48,-.3,.13,.065,.18,.1,Math.PI*1.7);ctx.stroke();ctx.globalAlpha=1;
+    }else if(f.planet.name==="Luna"){
+      ctx.fillStyle="#747d80";ctx.globalAlpha=.36;ctx.beginPath();ctx.ellipse(-.38,-.14,.28,.13,-.3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(.45,.24,.25,.1,.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      for(const [dx,dy,r] of [[-.38,.3,.13],[.36,-.12,.18],[-.1,-.56,.09],[.58,.53,.08],[-.68,-.38,.07],[-.68,.22,.055],[.1,.67,.06],[.72,-.48,.055],[-.02,.08,.045],[.18,-.36,.035],[-.5,.57,.04],[.47,-.68,.035]]){
+        const crater=ctx.createRadialGradient(dx-r*.25,dy-r*.28,r*.08,dx,dy,r);crater.addColorStop(0,"#d3d8d4");crater.addColorStop(.72,"#858e92");crater.addColorStop(1,"#59666a");ctx.fillStyle=crater;ctx.beginPath();ctx.arc(dx,dy,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#d7ddda88";ctx.lineWidth=.018;ctx.stroke();
+        ctx.strokeStyle="#e3e7e4aa";ctx.lineWidth=.008;ctx.beginPath();ctx.arc(dx-r*.08,dy-r*.08,r*.72,Math.PI*1.05,Math.PI*1.88);ctx.stroke();
+      }
+      ctx.globalAlpha=.28;ctx.strokeStyle="#e5e9e5";ctx.lineWidth=.006;
+      for(const ray of [[-.38,.3,-.7,.02],[-.38,.3,-.72,.5],[.36,-.12,.72,-.27],[.36,-.12,.58,.3]]){
+        ctx.beginPath();ctx.moveTo(ray[0],ray[1]);ctx.lineTo(ray[2],ray[3]);ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+    }else if(f.planet.name==="Marte"){
+      ctx.fillStyle="#e18a62";ctx.globalAlpha=.5;ctx.beginPath();ctx.ellipse(-.25,-.05,.34,.15,-.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(.4,.36,.25,.1,.4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      ctx.fillStyle="#783d34";ctx.globalAlpha=.34;ctx.beginPath();ctx.moveTo(-.72,-.18);ctx.lineTo(-.58,-.28);ctx.lineTo(-.42,-.23);ctx.lineTo(-.34,-.12);ctx.lineTo(-.48,-.06);ctx.lineTo(-.62,-.1);ctx.closePath();ctx.fill();ctx.beginPath();ctx.ellipse(.47,-.39,.19,.1,-.35,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      ctx.fillStyle="#f1d0ab";ctx.beginPath();ctx.ellipse(-.06,-.83,.34,.075,-.04,Math.PI,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#f2b28d";ctx.lineWidth=.025;ctx.beginPath();ctx.arc(-.06,-.34,.17,.1,2.7);ctx.stroke();
+      ctx.globalAlpha=.38;ctx.strokeStyle="#692f2d";ctx.lineWidth=.012;
+      for(const path of [[[-.72,.05],[-.48,.12],[-.27,.08]],[[.1,-.02],[.32,.04],[.54,-.01]],[[.03,.49],[.23,.43],[.38,.48]],[[-.55,.43],[-.42,.35],[-.29,.4]]]){
+        ctx.beginPath();path.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+    }else{
+      ctx.globalAlpha=.28;ctx.strokeStyle="#dce6ea";ctx.lineWidth=.012;
+      for(let i=0;i<5;i++){const y=-.65+i*.31;ctx.beginPath();ctx.moveTo(-.9,y);ctx.bezierCurveTo(-.48,y-.16,.12,y+.13,.9,y-.02);ctx.stroke();}
+      ctx.globalAlpha=.32;ctx.fillStyle=detail;
+      for(const [x,y,r] of [[-.48,-.22,.11],[.42,.31,.16],[.08,-.55,.07]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#dce6ea";ctx.lineWidth=.008;ctx.stroke();}
+      ctx.globalAlpha=1;
+    }
+    ctx.restore();
+    const shade=ctx.createLinearGradient(trackedPlanetX-planetPx*.55,planetY-planetPx*.2,trackedPlanetX+planetPx*.8,planetY+planetPx*.15);shade.addColorStop(0,"#ffffff16");shade.addColorStop(.5,"#10191e00");shade.addColorStop(1,"#10191eaa");ctx.fillStyle=shade;ctx.beginPath();ctx.arc(trackedPlanetX,planetY,planetPx,0,Math.PI*2);ctx.fill();
+    const visitorNow=performance.now();f.visitors.forEach(visitor=>drawSpaceVisitor(ctx,visitor,visitorNow));
+    const trajectory=f.trajectory,interval=Math.max(1,Math.floor(trajectory.length/1800)),trajectoryPoints=[];ctx.strokeStyle="#f3a55b";ctx.lineWidth=2;
+    for(let i=0;i<trajectory.length-1;i+=interval)trajectoryPoints.push(screenPoint(trajectory[i][0],trajectory[i][1]));
+    if(trajectory.length)trajectoryPoints.push(screenPoint(renderX,renderY));
+    if(trajectoryPoints.length){ctx.beginPath();ctx.moveTo(...trajectoryPoints[0]);for(let i=1;i<trajectoryPoints.length-1;i++){const point=trajectoryPoints[i],next=trajectoryPoints[i+1];ctx.quadraticCurveTo(point[0],point[1],(point[0]+next[0])/2,(point[1]+next[1])/2);}ctx.lineTo(...trajectoryPoints[trajectoryPoints.length-1]);ctx.stroke();}
+    const rocketAngle=f.rocket.angle*Math.PI/180,travel=(Math.max(w,h)/2+45)/zoom*boostProgress*boostProgress,rocketX=cx+Math.sin(rocketAngle)*travel,rocketY=rocketScreenY-Math.cos(rocketAngle)*travel;
+    if(boostProgress>0){const tailX=-Math.sin(rocketAngle),tailY=Math.cos(rocketAngle),sideX=Math.cos(rocketAngle),sideY=Math.sin(rocketAngle);ctx.save();ctx.globalAlpha=boostProgress*.55;ctx.lineWidth=1+boostProgress*2;ctx.lineCap="round";for(let i=0;i<5;i++){const offset=(i-2)*4,start=11+boostProgress*8,end=start+12+boostProgress*75;ctx.strokeStyle=i%2?"#80cbc4":"#fffbd1";ctx.beginPath();ctx.moveTo(rocketX+tailX*start+sideX*offset,rocketY+tailY*start+sideY*offset);ctx.lineTo(rocketX+tailX*end+sideX*offset,rocketY+tailY*end+sideY*offset);ctx.stroke();}ctx.restore();}
+    if(!state.finished||f.boostStartedAt!==null)drawRocket(ctx,rocketX,rocketY,rocketAngle,1.15,boostProgress);
+    const radius=Math.hypot(renderX,renderY),mass=f.rocket.dry+f.fuel,gravityForce=f.mu*mass/(radius*radius);
+    const relativeX=f.vx-f.planet.rotation*renderY,relativeY=f.vy+f.planet.rotation*renderX,relativeSpeed=Math.hypot(relativeX,relativeY);
+    const density=densityAt(Math.max(0,radius-f.radius),f.planet),dragForce=.5*density*f.rocket.drag*f.rocket.area*relativeSpeed**2;
+    const thrustForce=f.fuel>0?f.rocket.thrust*Math.min(1,f.fuel/(f.rocket.consumption*f.dt)):0,maxForce=Math.max(gravityForce,dragForce,thrustForce,1);
+    drawForceArrow(ctx,rocketX-24,rocketY-21,Math.sin(rocketAngle),-Math.cos(rocketAngle),"#80cbc4","EMPUJE",thrustForce,maxForce);
+    drawForceArrow(ctx,rocketX+19,rocketY+7,-renderX,renderY,"#ff7187","GRAVEDAD",gravityForce,maxForce);
+    drawForceArrow(ctx,rocketX+22,rocketY-21,-relativeX,relativeY,"#f3a55b","RESISTENCIA",dragForce,maxForce);
+    ctx.restore();
+    if(f.explosionStartedAt!==null)drawExplosion(ctx,cx,rocketScreenY,Math.min(1,Math.max(0,(performance.now()-f.explosionStartedAt)/EXPLOSION_DURATION)),zoom);
+    ctx.fillStyle="#b0bec5";ctx.font="bold 10px Segoe UI";ctx.fillText("CAMPO GRAVITATORIO",18,20);drawFlightReadouts(ctx,w,h,f.planet,height,layers);ctx.textAlign="right";ctx.fillText("ZONA DE SEGUIMIENTO",w-18,h-16);ctx.textAlign="left";
+    if(state.finished){const success=flightSucceeded(f),label=success?"ESCAPE CONFIRMADO - MISIÓN CUMPLIDA":f.result.toUpperCase();
+      ctx.fillStyle=success?"#10263a":"#301b24";ctx.fillRect(cx-Math.min(w*.42,220),h-48,Math.min(w*.84,440),32);ctx.strokeStyle=success?"#5ba8ff":"#ff744f";ctx.strokeRect(cx-Math.min(w*.42,220),h-48,Math.min(w*.84,440),32);ctx.fillStyle=success?"#f4c95d":"#ffbb55";ctx.font="bold 11px Segoe UI";ctx.textAlign="center";ctx.fillText(label,cx,h-27);ctx.textAlign="left";
+      if(f.effect==="celebration"){const colors=["#f4c95d","#5ba8ff","#fff","#ff9b72","#72e0a7"];for(let i=0;i<26;i++){const a=i*2.4+f.steps,dist=(performance.now()%1200)/1200*visualPx*zoom*.8;ctx.fillStyle=colors[i%colors.length];ctx.beginPath();ctx.arc(cx+Math.cos(a)*dist,cy+Math.sin(a)*dist,Math.max(1,(3-dist/(visualPx*zoom)*2)*zoom),0,Math.PI*2);ctx.fill();}}
+    }
+  }
+  function drawChart(){
+    if(!state.flight||state.page!=="flight")return;const {ctx,w,h}=context("chart"),samples=state.flight.samples;ctx.clearRect(0,0,w,h);ctx.fillStyle="#263238";ctx.fillRect(0,0,w,h);
+    const areas=[{top:12,bottom:h/2-8,index:1,color:"#80cbc4",title:"ALTITUD",unit:"km"},{top:h/2+6,bottom:h-23,index:2,color:"#4db6ac",title:"VELOCIDAD",unit:"km/s"}],left=98,right=w-15;
+    for(const a of areas){ctx.fillStyle="#b0bec5";ctx.font="bold 10px Segoe UI";ctx.fillText(a.title,12,(a.top+a.bottom)/2+4);let max=Math.max(1,...samples.map(s=>s[a.index]));ctx.strokeStyle="#607d8b66";ctx.setLineDash([2,4]);for(let j=0;j<3;j++){const y=a.top+(a.bottom-a.top)*j/2;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();}ctx.setLineDash([]);ctx.fillStyle="#b0bec5";ctx.font="9px Segoe UI";ctx.textAlign="right";ctx.fillText(`${max.toFixed(1)} ${a.unit}`,right,a.top+10);ctx.textAlign="left";
+      if(samples.length>1){ctx.strokeStyle=a.color;ctx.lineWidth=2;ctx.beginPath();samples.forEach((s,i)=>{const x=left+(right-left)*i/(samples.length-1),y=a.bottom-(a.bottom-a.top)*s[a.index]/max;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}}
+    ctx.fillStyle="#b0bec5";ctx.font="9px Segoe UI";ctx.fillText(`Tiempo simulado: ${(state.flight.time/3600).toFixed(1)} h`,left,h-7);
+  }
+  function updateTelemetry(){
+    const f=state.flight;if(!f)return;const height=Math.max(0,Math.hypot(f.x,f.y)-f.radius),velocity=Math.hypot(f.vx,f.vy);
+    $("metric-time").textContent=(f.time/3600).toFixed(1)+" h";$("metric-height").textContent=Math.round(height/1000).toLocaleString("es-ES")+" km";$("metric-max").textContent=Math.round(f.maxHeight/1000).toLocaleString("es-ES")+" km";$("metric-velocity").textContent=(velocity/1000).toFixed(2)+" km/s";$("metric-fuel").textContent=Math.round(f.fuel).toLocaleString("es-ES")+" kg";
+    const escapePercent=velocity/f.escape*100,progress=$("escape-progress").parentElement;
+    $("metric-speed-compare").textContent=`${(velocity/1000).toFixed(2)} / ${(f.escape/1000).toFixed(2)} km/s`;
+    $("metric-speed-percent").textContent=`${escapePercent.toFixed(1)} % de la velocidad de escape`;
+    $("escape-progress").style.width=Math.min(100,escapePercent)+"%";progress.setAttribute("aria-valuenow",Math.min(100,escapePercent).toFixed(1));
+    f.samples.push([f.time,height/1000,velocity/1000]);if(f.samples.length>600)f.samples.shift();drawChart();
+  }
+  function flightSucceeded(f){const result=f.result.toLowerCase();return result.includes("escap")||result.includes("cumplida");}
+  function hasActiveFinishAnimation(f,now=performance.now()){
+    return (f.boostStartedAt!==null&&now-f.boostStartedAt<BOOST_DURATION)||(f.explosionStartedAt!==null&&now-f.explosionStartedAt<EXPLOSION_DURATION);
+  }
+  function animateFinishedEffects(){
+    const f=state.flight;if(!f||state.page!=="flight"||!state.finished)return;
+    renderFlight();if(hasActiveFinishAnimation(f))state.raf=requestAnimationFrame(animateFinishedEffects);
+  }
+  function missionResult(){
+    const f=state.flight;f.finished=true;state.finished=true;cancelAnimationFrame(state.raf);
+    f.visitors=[];
+    $("flight-status").textContent="SIMULACIÓN FINALIZADA";$("flight-status").style.color=f.color||"var(--red)";$("result").textContent=f.result;$("pause-button").disabled=true;
+    const success=flightSucceeded(f),now=performance.now();if(success){f.boostStartedAt=now;playSound("boost");}
+    if(f.effect==="explosion")f.explosionStartedAt=now;
+    updateTelemetry();saveMission();stopMotor();if(f.effect&&!(success&&f.effect==="celebration"))playSound(f.effect);renderFlight();
+    if(hasActiveFinishAnimation(f,now))state.raf=requestAnimationFrame(animateFinishedEffects);
+  }
+  function finish(message,color,effect=""){const f=state.flight;if(!f||state.finished)return;f.result=message;f.color=color;f.effect=effect;missionResult();}
+  function tick(timestamp){
+    if(state.page!=="flight"||state.paused||state.finished)return;
+    const f=state.flight;
+    if(!state.lastFrameTime)state.lastFrameTime=timestamp;
+    const rawElapsed=Math.max(0,(timestamp-state.lastFrameTime)/1000);
+    state.lastFrameTime=timestamp;
+    f.activeWallTime+=rawElapsed;
+    if(f.activeWallTime>=MAX_WALL_TIME){
+      const radius=Math.hypot(f.x,f.y),energy=.5*(f.vx*f.vx+f.vy*f.vy)-f.mu/radius;
+      if(energy>=0)finish(`Escape previsto por energía; se alcanzó el límite de ${MAX_WALL_TIME} segundos.`,"var(--green)");
+      else finish(`Se alcanzó el límite de ${MAX_WALL_TIME} segundos; trayectoria ligada.`,"var(--yellow)");
+      return;
+    }
+    const elapsed=Math.min(1,rawElapsed);
+    const canvas=$("flight-canvas");updateSpaceVisitors(f,elapsed,canvas.clientWidth,canvas.clientHeight);
+    f.accumulator+=elapsed*SIMULATION_RATE*Number($("speed").value);
+    const count=Math.min(100,Math.floor(f.accumulator/f.dt));
+    f.accumulator-=count*f.dt;
+    if(!count){renderFlight();state.raf=requestAnimationFrame(tick);return;}
+    for(let i=0;i<count;i++){
+      const previousHeight=Math.max(0,Math.hypot(f.x,f.y)-f.radius);
+      f.previousX=f.x;f.previousY=f.y;
+      try{[f.x,f.y,f.vx,f.vy,f.fuel]=physicsStep([f.x,f.y,f.vx,f.vy,f.fuel],f.planet,f.rocket,f.mu,f.radius,f.dt);}
+      catch(error){finish("Simulación detenida: "+error.message,"var(--red)");return;}
+      f.steps++;f.time+=f.dt;f.trajectory.push([f.x,f.y]);const rad=Math.hypot(f.x,f.y),height=rad-f.radius;f.maxHeight=Math.max(f.maxHeight,height);
+      passAtmosphereLayers(f,previousHeight,Math.max(0,height));
+      if(rad<=f.radius){finish("Impacto contra el planeta.","var(--red)","explosion");return;}
+      if(rad>=5*f.radius){const energy=.5*(f.vx*f.vx+f.vy*f.vy)-f.mu/rad;if(energy>=0)finish("El cohete escapó del planeta.","var(--green)","celebration");else finish("Trayectoria ligada; salió del área visual.","var(--yellow)");return;}
+      if(f.steps>=MAX_STEPS||f.time>=MAX_TIME){const energy=.5*(f.vx*f.vx+f.vy*f.vy)-f.mu/rad;if(energy>=0)finish("Escape previsto por energía; se alcanzó el límite.","var(--green)");else finish("Trayectoria ligada; se alcanzó el límite.","var(--yellow)");return;}
+    }
+    updateTelemetry();renderFlight();state.raf=requestAnimationFrame(tick);
+  }
+  function pauseToggle(){
+    if(state.finished||!state.flight)return;state.paused=!state.paused;
+    $("pause-button").textContent=state.paused?"REANUDAR":"PAUSAR";$("flight-status").textContent=state.paused?"PAUSADO":"EN VUELO";$("flight-status").style.color=state.paused?"var(--yellow)":"var(--green)";
+    state.lastFrameTime=0;
+    if(state.paused){cancelAnimationFrame(state.raf);stopMotor();}else{playSound("motor");state.raf=requestAnimationFrame(tick);}
+  }
+  function resetFlight(){
+    if(!state.flight)return;const f=state.flight;cancelAnimationFrame(state.raf);state.paused=false;state.finished=false;
+    clearLayerNotice();state.camera={zoom:1,panX:0,panY:0};state.cameraDrag=null;$("flight-canvas").classList.remove("is-panning");f.x=0;f.y=f.radius;f.previousX=0;f.previousY=f.radius;f.vx=f.rotation;f.vy=0;f.fuel=f.rocket.fuel;f.time=0;f.steps=0;f.accumulator=0;f.activeWallTime=0;f.maxHeight=0;f.samples=[];f.trajectory=[];f.layerIndex=0;f.layerEnteredAt=0;f.visitors=[];f.visitorSpawnIn=.5;f.missionSaved=false;f.boostStartedAt=null;f.explosionStartedAt=null;f.result="Motor activo; trayectoria determinada durante el vuelo.";f.effect="";state.lastFrameTime=0;
+    $("flight-status").textContent="EN VUELO";$("flight-status").style.color="var(--green)";$("result").textContent=f.result;$("pause-button").disabled=false;$("pause-button").textContent="PAUSAR";updateTelemetry();renderFlight();playSound("launch");state.raf=requestAnimationFrame(tick);
+  }
+  function getHistory(){try{const data=JSON.parse(localStorage.getItem("cohete_misiones")||"[]");return Array.isArray(data)?data:[];}catch(error){throw Error("No se pudo leer el historial guardado en este navegador: "+error.message);}}
+  function saveMission(){
+    const f=state.flight;if(f.missionSaved)return;f.missionSaved=true;
+    try{const rows=getHistory();rows.push({fecha:new Date().toISOString(),planeta:f.planet.name,masa_seca_kg:f.rocket.dry,combustible_inicial_kg:f.rocket.fuel,empuje_n:f.rocket.thrust,consumo_kg_s:f.rocket.consumption,angulo_grados:f.rocket.angle,arrastre_cd:f.rocket.drag,area_m2:f.rocket.area,altura_maxima_km:f.maxHeight/1000,tiempo_s:f.time,velocidad_final_km_s:Math.hypot(f.vx,f.vy)/1000,combustible_restante_kg:f.fuel,resultado:f.result});localStorage.setItem("cohete_misiones",JSON.stringify(rows));}
+    catch(error){notify("La misión terminó, pero no se pudo guardar el historial. "+error.message);}
+  }
+  function notify(message){const n=$("notification");n.textContent=message;n.classList.remove("hidden");clearTimeout(state.notificationTimer);state.notificationTimer=setTimeout(()=>n.classList.add("hidden"),4500);}
+  function renderHistory(){
+    let rows;try{rows=getHistory();}catch(error){rows=[];$("history-note").textContent=error.message;}
+    const body=$("history-body");body.replaceChildren();
+    [...rows].reverse().forEach((row,position)=>{
+      const index=rows.length-position-1,tr=document.createElement("tr"),checkboxCell=document.createElement("td"),checkbox=document.createElement("input");
+      checkbox.type="checkbox";checkbox.className="history-select";checkbox.value=String(index);checkbox.setAttribute("aria-label",`Seleccionar misión de ${row.planeta||"destino desconocido"}`);checkboxCell.appendChild(checkbox);tr.appendChild(checkboxCell);
+      const values=[row.fecha||"",row.planeta||"",Number(row.altura_maxima_km||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}),Number(row.tiempo_s||0).toLocaleString("es-ES",{maximumFractionDigits:1}),Number(row.velocidad_final_km_s||0).toFixed(3),row.resultado||""];
+      values.forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});
+      const actionCell=document.createElement("td"),deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.className="history-delete";deleteButton.dataset.index=String(index);deleteButton.textContent="Eliminar";deleteButton.setAttribute("aria-label",`Eliminar misión de ${row.planeta||"destino desconocido"}`);actionCell.appendChild(deleteButton);tr.appendChild(actionCell);body.appendChild(tr);
+    });
+    updateHistoryDeleteControls();
+    const first=$("compare-first"),second=$("compare-second");first.replaceChildren();second.replaceChildren();
+    [...rows].reverse().forEach((row,position)=>{
+      const index=rows.length-position-1,date=new Date(row.fecha),dateLabel=Number.isNaN(date.getTime())?"Fecha desconocida":date.toLocaleString("es-ES"),label=`${row.planeta||"Destino desconocido"} · ${dateLabel}`;
+      for(const select of [first,second]){const option=document.createElement("option");option.value=String(index);option.textContent=label;select.appendChild(option);}
+    });
+    if(rows.length){first.value=String(rows.length-1);second.value=String(Math.max(0,rows.length-2));}
+    updateVelocityComparison(rows);
+    if(rows.length)$("history-note").textContent=`${rows.length} ${rows.length===1?"misión":"misiones"} guardada${rows.length===1?"":"s"} en este navegador.`;
+    else if(!$("history-note").textContent.includes("No se pudo"))$("history-note").textContent="Aún no hay misiones guardadas. Ejecuta una simulación para comenzar.";
+  }
+  function updateHistoryDeleteControls(){
+    const checkboxes=Array.from($("history-body").querySelectorAll(".history-select")),selected=checkboxes.filter(checkbox=>checkbox.checked).length,selectAll=$("select-all-missions");
+    $("delete-selected-button").disabled=selected===0;$("delete-all-button").disabled=checkboxes.length===0;selectAll.disabled=checkboxes.length===0;
+    selectAll.checked=checkboxes.length>0&&selected===checkboxes.length;selectAll.indeterminate=selected>0&&selected<checkboxes.length;
+  }
+  function writeHistoryRows(rows){
+    try{
+      if(rows.length)localStorage.setItem("cohete_misiones",JSON.stringify(rows));
+      else localStorage.removeItem("cohete_misiones");
+      return true;
+    }catch(error){notify("No se pudo actualizar el historial: "+error.message);return false;}
+  }
+  function deleteHistoryRecords(indices){
+    let rows;try{rows=getHistory();}catch(error){notify(error.message);return;}
+    const selected=new Set(indices.filter(index=>Number.isInteger(index)&&index>=0&&index<rows.length));
+    if(!selected.size){notify("Selecciona al menos una misión para eliminar.");return;}
+    const remaining=rows.filter((row,index)=>!selected.has(index));
+    if(!writeHistoryRows(remaining))return;
+    $("history-note").textContent="";renderHistory();notify(`${selected.size} ${selected.size===1?"misión eliminada":"misiones eliminadas"}.`);
+  }
+  function deleteAllHistory(){
+    let rows;try{rows=getHistory();}catch(error){notify(error.message);return;}
+    if(!rows.length){notify("No hay misiones para eliminar.");return;}
+    if(!window.confirm(`¿Eliminar las ${rows.length} misiones guardadas? Esta acción no se puede deshacer.`))return;
+    if(!writeHistoryRows([]))return;
+    $("history-note").textContent="";renderHistory();notify("Se eliminaron todas las misiones.");
+  }
+  function updateVelocityComparison(rows){
+    const first=$("compare-first"),second=$("compare-second"),summary=$("comparison-summary");
+    const firstName=$("comparison-first-name"),secondName=$("comparison-second-name"),firstSpeed=$("comparison-first-speed"),secondSpeed=$("comparison-second-speed");
+    const firstBar=$("comparison-first-bar"),secondBar=$("comparison-second-bar");
+    firstName.textContent="Misión 1";secondName.textContent="Misión 2";firstSpeed.textContent="—";secondSpeed.textContent="—";firstBar.style.width="0";secondBar.style.width="0";
+    if(!first.value||!second.value||first.value===second.value){summary.textContent=rows.length<2?"Guarda al menos dos misiones para compararlas.":"Selecciona dos misiones distintas para comparar sus velocidades.";return;}
+    const firstMission=rows[Number(first.value)],secondMission=rows[Number(second.value)];
+    const firstValue=Number(firstMission&&firstMission.velocidad_final_km_s),secondValue=Number(secondMission&&secondMission.velocidad_final_km_s);
+    if(!Number.isFinite(firstValue)||firstValue<0||!Number.isFinite(secondValue)||secondValue<0){summary.textContent="No se puede comparar: falta una velocidad final válida.";return;}
+    const firstLabel=first.options[first.selectedIndex].textContent,secondLabel=second.options[second.selectedIndex].textContent,max=Math.max(firstValue,secondValue,1e-12);
+    firstName.textContent=firstLabel;secondName.textContent=secondLabel;
+    firstSpeed.textContent=firstValue.toLocaleString("es-ES",{minimumFractionDigits:3,maximumFractionDigits:3})+" km/s";
+    secondSpeed.textContent=secondValue.toLocaleString("es-ES",{minimumFractionDigits:3,maximumFractionDigits:3})+" km/s";
+    firstBar.style.width=(firstValue/max*100)+"%";secondBar.style.width=(secondValue/max*100)+"%";
+    const difference=Math.abs(firstValue-secondValue),faster=firstValue>=secondValue?firstLabel:secondLabel,slower=Math.min(firstValue,secondValue),percent=slower>0?` (${(difference/slower*100).toFixed(1)} % más)`:"";
+    summary.textContent=difference===0?"Las dos misiones terminaron con la misma velocidad.":`${faster} fue más rápida por ${difference.toLocaleString("es-ES",{minimumFractionDigits:3,maximumFractionDigits:3})} km/s${percent}.`;
+  }
+  const CSV_FIELDS=["fecha","planeta","masa_seca_kg","combustible_inicial_kg","empuje_n","consumo_kg_s","angulo_grados","arrastre_cd","area_m2","altura_maxima_km","tiempo_s","velocidad_final_km_s","combustible_restante_kg","resultado"];
+  function exportCSV(){
+    try{const rows=getHistory();if(!rows.length){notify("No hay misiones para exportar.");return;}const quote=value=>`"${String(value??"").replace(/"/g,'""')}"`,csv="\uFEFF"+[CSV_FIELDS.map(quote).join(","),...rows.map(row=>CSV_FIELDS.map(field=>quote(row[field])).join(","))].join("\r\n");
+      const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="misiones_cohete.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    }catch(error){notify("No se pudo exportar el historial: "+error.message);}
+  }
+  function audioContext(){if(state.muted)return null;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;state.audio=state.audio||new C();if(state.audio.state==="suspended")state.audio.resume();return state.audio;}catch(error){$("audio-flight-status").textContent="Audio no disponible: "+error.message;return null;}}
+  function tone(ctx,freq,duration,offset=0,type="sine",gain=.04,endFreq=freq){
+    const osc=ctx.createOscillator(),vol=ctx.createGain(),now=ctx.currentTime+offset;osc.type=type;osc.frequency.setValueAtTime(freq,now);osc.frequency.linearRampToValueAtTime(endFreq,now+duration);vol.gain.setValueAtTime(.0001,now);vol.gain.exponentialRampToValueAtTime(gain,now+.03);vol.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(vol);vol.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.02);
+  }
+  function playSound(kind){if(kind==="launch")stopMotor();const ctx=audioContext();if(!ctx)return;if(kind==="launch"){tone(ctx,90,.8,0,"sawtooth",.025,45);tone(ctx,440,.22,.05,"sine",.025,880);state.motorTimer=setTimeout(()=>{if(state.flight&&!state.paused&&!state.finished)startMotor();},480);}else if(kind==="motor"){startMotor();}else if(kind==="click"){tone(ctx,520,.055,0,"sine",.025,360);}else if(kind==="hover"){tone(ctx,880,.065,0,"sine",.015,1180);}else if(kind==="layer"){tone(ctx,660,.12,0,"sine",.03,880);tone(ctx,990,.16,.12,"sine",.025,1320);}else if(kind==="space-pop"){tone(ctx,300,.2,0,"triangle",.035,95);tone(ctx,1120,.24,.005,"sine",.022,720);tone(ctx,1760,.18,.015,"triangle",.016,1080);}else if(kind==="boost"){[523,659,784,1047,1319,1568].forEach((n,i)=>tone(ctx,n,.2,i*.11,"triangle",.035));}else if(kind==="celebration"){[523,659,784,1047].forEach((n,i)=>tone(ctx,n,.18,i*.18,"sine",.04));}else if(kind==="explosion"){tone(ctx,100,.8,0,"sawtooth",.07,30);tone(ctx,68,.65,.05,"triangle",.04,30);}}
+  function startMotor(){
+    const ctx=audioContext();if(!ctx||state.motorNodes)return;
+    const oscillators=[ctx.createOscillator(),ctx.createOscillator()],gains=[ctx.createGain(),ctx.createGain()];
+    oscillators.forEach((osc,i)=>{osc.type=i?"sine":"sawtooth";osc.frequency.value=i?116:58;gains[i].gain.value=i?.006:.012;osc.connect(gains[i]);gains[i].connect(ctx.destination);osc.start();});
+    state.motorNodes={oscillators,gains};
+  }
+  function stopMotor(){
+    clearTimeout(state.motorTimer);state.motorTimer=0;
+    if(!state.motorNodes)return;
+    const nodes=state.motorNodes;state.motorNodes=null;
+    nodes.gains.forEach(gain=>{gain.gain.cancelScheduledValues(state.audio.currentTime);gain.gain.setTargetAtTime(.0001,state.audio.currentTime,.015);});
+    nodes.oscillators.forEach(osc=>osc.stop(state.audio.currentTime+.08));
+  }
+  function setConfig(){showPage("config");}
+  function refreshVelocityComparison(){
+    try{updateVelocityComparison(getHistory());}
+    catch(error){$("comparison-summary").textContent="No se pudo leer el historial: "+error.message;}
+  }
+  $("start-button").addEventListener("click",setConfig);$("back-home").addEventListener("click",()=>showPage("home"));
+  $("launch-button").addEventListener("click",startFlight);$("planet").addEventListener("change",()=> $("custom-fields").classList.toggle("hidden",$("planet").value!=="Personalizado"));
+  $("open-history").addEventListener("click",()=>{ $("history-note").textContent="";renderHistory();showPage("history");});
+  $("compare-first").addEventListener("change",refreshVelocityComparison);
+  $("compare-second").addEventListener("change",refreshVelocityComparison);
+  $("history-body").addEventListener("click",event=>{
+    const button=event.target.closest(".history-delete");if(button)deleteHistoryRecords([Number(button.dataset.index)]);
+  });
+  $("history-body").addEventListener("change",event=>{if(event.target.matches(".history-select"))updateHistoryDeleteControls();});
+  $("select-all-missions").addEventListener("change",event=>{
+    $("history-body").querySelectorAll(".history-select").forEach(checkbox=>{checkbox.checked=event.target.checked;});updateHistoryDeleteControls();
+  });
+  $("delete-selected-button").addEventListener("click",()=>{
+    const indices=Array.from($("history-body").querySelectorAll(".history-select:checked"),checkbox=>Number(checkbox.value));deleteHistoryRecords(indices);
+  });
+  $("delete-all-button").addEventListener("click",deleteAllHistory);
+  $("history-back").addEventListener("click",setConfig);$("export-button").addEventListener("click",exportCSV);
+  $("pause-button").addEventListener("click",pauseToggle);$("reset-button").addEventListener("click",resetFlight);$("configure-button").addEventListener("click",()=>{cancelAnimationFrame(state.raf);stopMotor();state.flight=null;showPage("config");});
+  $("speed").addEventListener("input",()=>{$("speed-value").textContent=Number($("speed").value).toFixed(1)+"×";});
+  $("reset-camera").addEventListener("click",()=>{state.camera={zoom:1,panX:0,panY:0};renderFlight();});
+  const flightCanvas=$("flight-canvas");
+  flightCanvas.addEventListener("wheel",event=>{
+    if(state.page!=="flight"||!state.flight)return;
+    event.preventDefault();
+    const rect=flightCanvas.getBoundingClientRect(),oldZoom=state.camera.zoom,nextZoom=Math.max(.5,Math.min(3,oldZoom*Math.exp(-event.deltaY*.001))),ratio=nextZoom/oldZoom;
+    const cursorX=event.clientX-rect.left-rect.width/2,cursorY=event.clientY-rect.top-rect.height/2;
+    state.camera.panX=cursorX-ratio*(cursorX-state.camera.panX);state.camera.panY=cursorY-ratio*(cursorY-state.camera.panY);state.camera.zoom=nextZoom;renderFlight();
+  },{passive:false});
+  function visitorAtPointer(event){
+    if(!state.flight||state.finished)return null;
+    const rect=flightCanvas.getBoundingClientRect(),[x,y]=screenToScene(event.clientX-rect.left,event.clientY-rect.top,rect.width,rect.height),visitors=state.flight.visitors;
+    for(let i=visitors.length-1;i>=0;i--){
+      const visitor=visitors[i];if(visitor.explodeAt!==null)continue;
+      const radius=23*visitor.scale,dx=x-visitor.x,dy=y-visitor.y;
+      if(dx*dx+dy*dy<=radius*radius)return visitor;
+    }
+    return null;
+  }
+  function detonateVisitor(event){
+    const visitor=visitorAtPointer(event);if(!visitor)return;
+    visitor.explodeAt=performance.now();playSound("space-pop");renderFlight();
+  }
+  flightCanvas.addEventListener("pointerdown",event=>{
+    if(state.page!=="flight"||!state.flight||event.button!==0)return;
+    state.cameraDrag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,lastX:event.clientX,lastY:event.clientY,moved:false};flightCanvas.setPointerCapture(event.pointerId);event.preventDefault();
+  });
+  flightCanvas.addEventListener("pointermove",event=>{
+    const drag=state.cameraDrag;
+    if(!drag){flightCanvas.classList.toggle("can-hit",Boolean(visitorAtPointer(event)));return;}
+    if(drag.pointerId!==event.pointerId)return;
+    if(!drag.moved&&Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)<4)return;
+    if(!drag.moved){drag.moved=true;flightCanvas.classList.add("is-panning");}
+    state.camera.panX+=event.clientX-drag.lastX;state.camera.panY+=event.clientY-drag.lastY;drag.lastX=event.clientX;drag.lastY=event.clientY;renderFlight();
+  });
+  function endCameraDrag(event){const drag=state.cameraDrag;if(!drag||drag.pointerId!==event.pointerId)return;if(event.type==="pointerup"&&!drag.moved)detonateVisitor(event);state.cameraDrag=null;flightCanvas.classList.remove("is-panning");}
+  flightCanvas.addEventListener("pointerup",endCameraDrag);flightCanvas.addEventListener("pointercancel",endCameraDrag);flightCanvas.addEventListener("lostpointercapture",endCameraDrag);
+  $("mute-button").addEventListener("click",()=>{state.muted=!state.muted;$("mute-button").textContent=state.muted?"ACTIVAR AUDIO":"SILENCIAR AUDIO";$("audio-flight-status").textContent=state.muted?"Audio silenciado":"Audio activo";if(state.muted)stopMotor();else if(state.flight&&!state.paused&&!state.finished)startMotor();});
+  document.addEventListener("click",event=>{if(event.target.closest("button"))playSound("click");});
+  document.addEventListener("pointerover",event=>{if(event.target.closest("button")&&!state.motorNodes&&performance.now()-state.lastHover>120){state.lastHover=performance.now();playSound("hover");}});
+  window.addEventListener("keydown",event=>{if(state.page==="flight"){if(event.code==="Space"){event.preventDefault();pauseToggle();}else if(event.key.toLowerCase()==="r")resetFlight();else if(event.key.toLowerCase()==="q"){$("configure-button").click();}}else if(state.page==="home"&&event.key==="Enter")setConfig();else if(state.page==="config"&&event.key==="Enter"&&!event.target.matches("button,select"))startFlight();});
+  window.addEventListener("resize",()=>{resizeCanvases();if(state.page==="flight")renderFlight();});
+  $("planet").dispatchEvent(new Event("change"));showPage("home");
+})();
+</script>
+</body>
+</html>
