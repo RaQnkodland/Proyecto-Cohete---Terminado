@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08090b">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Simulador de cohetes | Concordia Universal</title>
 <style>
 :root{color-scheme:dark;--bg:#263238;--panel:#37474f;--panel2:#455a64;--text:#f5f7f8;--muted:#b0bec5;--blue:#80cbc4;--yellow:#80cbc4;--line:#607d8b;--green:#8fe0aa;--red:#ff7187}
@@ -15,9 +16,14 @@ button:hover{background:#172126;transform:translateY(-1px)}
 button.primary{background:var(--yellow);color:#10120a}
 button.primary:hover{background:#e5ff86}
 button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-button:focus-visible,.control input:focus-visible,.control select:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
-.shell{width:min(1600px,100%);height:100svh;min-height:540px;margin:auto;padding:24px clamp(18px,4vw,64px);display:flex;flex-direction:column}
+button:focus-visible,.control input:focus-visible,.control select:focus-visible,.chart:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.shell{width:min(1600px,100%);min-height:100svh;margin:auto;padding:24px clamp(18px,4vw,64px);display:flex;flex-direction:column}
+body[data-page="flight"] .shell{height:100svh;min-height:540px}
 header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:46px;margin-bottom:12px}
+.header-tools{display:flex;align-items:center;gap:10px}
+.accessibility-toggle{padding:8px 10px;font-size:10px;white-space:nowrap}
+body.high-contrast{--bg:#000;--panel:#111;--panel2:#202020;--text:#fff;--muted:#e4e4e4;--blue:#8fffee;--yellow:#fff176;--line:#c8c8c8}
+body.high-contrast button,body.high-contrast .control,body.high-contrast .metric,body.high-contrast .status,body.high-contrast .key-help{border-color:#fff}
 .brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);font-size:11px;font-weight:800;letter-spacing:.16em;margin:0}
 .brand:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 14px #80cbc477}
 .eyebrow{color:var(--yellow);font-size:11px;font-weight:800;letter-spacing:.2em}
@@ -36,16 +42,38 @@ body[data-page="home"] header h1,body[data-page="home"] header .subtitle{display
 .destinations{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:28px 0 30px}
 .destinations span{padding:7px 10px;border:1px solid #ffffff28;border-radius:2px;color:#d4d7d2;font-size:9px;font-weight:700;letter-spacing:.16em}
 #start-button{min-width:200px;padding:16px 24px;border-radius:2px;font-size:11px;letter-spacing:.14em}
+.home-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:18px}
+.home-actions button{min-width:180px;padding:12px 15px;font-size:10px;letter-spacing:.09em}
+.home-actions #start-button{margin-top:0}
+.home-actions .secondary{border-color:#ffffff70;background:#263238b8}
 .hero-art{position:absolute;z-index:-2;top:50%;right:-4%;width:min(94vh,78vw);height:min(94vh,78vw);object-fit:cover;opacity:.9;mix-blend-mode:screen;transform:translateY(-50%);mask-image:radial-gradient(circle,#000 49%,transparent 60%)}
 .home-copy .footer-note{margin-top:22px;color:#747982;font-size:10px;letter-spacing:.04em}
 .image-credit{position:absolute;z-index:1;right:13px;bottom:9px;margin:0;color:#9da1a7;font-size:9px;letter-spacing:.04em}
-.form-layout{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.35fr);gap:20px}
+.form-layout{display:grid;grid-template-columns:minmax(240px,.78fr) minmax(0,1.42fr);gap:20px;align-items:start}
+.form-layout>.card{min-width:0}
 .steps{display:grid;gap:17px;margin:20px 0}
 .step{display:grid;grid-template-columns:45px 1fr;gap:12px}
 .step-num{background:#263238;color:var(--yellow);padding:10px;text-align:center;font-weight:800;height:max-content}
 .step p{margin:4px 0 0;color:var(--muted);font-size:13px}
 .key-help{background:#263238;color:var(--muted);padding:13px;font-size:13px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.setup-section{margin:20px 0 0;padding-top:16px;border-top:1px solid #ffffff20}
+.setup-section h3{margin:0 0 12px;font-size:14px}
+.mission-preset{display:grid;gap:7px;margin:14px 0 18px}
+.mission-preset label{font-size:13px;font-weight:700}
+.mission-preset select{width:100%;padding:11px;color:var(--text);background:#263238;border:1px solid #607d8b;border-radius:3px}
+.preset-description{min-height:34px;margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.stage-list{display:grid;gap:10px}
+.stage-card{min-width:0;margin:0 0 12px;padding:11px 13px;border:1px solid #80cbc466;border-radius:4px}
+.stage-card summary{padding:2px 0 8px;font-size:13px;font-weight:800;cursor:pointer}
+.stage-card .fields{gap:0 12px}
+.stage-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.stage-heading strong{font-size:12px}
+.stage-heading button{padding:6px 9px;font-size:10px}
+.add-stage-button{width:100%;padding:10px;margin:0 0 8px;border:1px dashed #80cbc4a8}
+.advanced-settings{margin-top:14px;border:1px solid #ffffff20;border-radius:4px}
+.advanced-settings summary{padding:12px;font-size:13px;font-weight:700;cursor:pointer}
+.advanced-settings .fields{padding:0 12px 4px}
 .field{margin-bottom:13px;min-width:0}
 .field label{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
 .field-help{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin:-2px 0 7px}
@@ -56,8 +84,8 @@ body[data-page="home"] header h1,body[data-page="home"] header .subtitle{display
 .error{color:var(--red);min-height:22px;font-size:13px}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 .actions button{flex:1}
-.simulation{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:16px}
-.visuals{min-width:0;display:grid;gap:10px;grid-template-rows:minmax(350px,1fr) auto 150px}
+.simulation{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 315px;gap:16px}
+.visuals{min-width:0;min-height:0;display:grid;gap:10px;grid-template-rows:minmax(240px,1fr) auto auto}
 .canvas-wrap{position:relative;min-height:350px;background:#172126;border:1px solid #80cbc44d;border-radius:5px;overflow:hidden}
 .canvas-wrap canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none}
 .canvas-wrap canvas.is-panning{cursor:grabbing}
@@ -69,7 +97,21 @@ body[data-page="home"] header h1,body[data-page="home"] header .subtitle{display
 .camera-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;font-weight:700}
 .camera-controls p{margin:0}
 .camera-controls button{padding:7px 10px;font-size:10px;white-space:nowrap}
-.chart{width:100%;height:150px;background:#263238;border:1px solid #80cbc44d;border-radius:5px}
+.chart-panel{min-width:0;padding:10px 12px;background:var(--panel);border:1px solid #80cbc44d;border-radius:5px}
+.chart-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.chart-heading label{color:var(--muted);font-size:11px;font-weight:700}
+.chart-heading select{margin-left:7px;padding:6px 8px;color:var(--text);background:#263238;border:1px solid #607d8b;border-radius:3px}
+.chart-readout{min-height:18px;margin:0;color:var(--muted);font-size:11px}
+.chart{display:block;width:100%;height:190px;background:#263238;border:1px solid #80cbc44d;border-radius:5px;touch-action:pan-y}
+.telemetry{max-height:calc(100svh - 112px);overflow:auto}
+.event-log{margin-top:14px;border:1px solid #ffffff20;border-radius:3px}
+.event-log summary{padding:9px;background:#263238;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.08em;cursor:pointer}
+.event-log summary span{color:var(--muted);font-weight:600}
+.event-log-list{max-height:118px;overflow:auto;margin:0;padding:8px 8px 8px 28px;background:#263238;border-radius:3px;color:var(--muted);font-size:11px}
+.event-log-list li{padding:3px 0;line-height:1.4}
+.event-log-list li::marker{color:var(--blue)}
+.result-explanation{display:none;margin:8px 0 0;padding:10px;background:#263238;border-left:3px solid var(--blue);color:var(--muted);font-size:12px;line-height:1.5}
+.result-explanation.visible{display:block}
 .telemetry h2{color:var(--blue);font-size:13px;letter-spacing:.1em}
 .status{background:#263238;padding:9px 10px;font-size:12px;font-weight:800;color:var(--green);margin:12px 0}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -82,7 +124,7 @@ body[data-page="home"] header h1,body[data-page="home"] header .subtitle{display
 .prediction{color:var(--yellow);font-weight:700}
 .reference{color:var(--muted);font-size:13px;white-space:pre-line}
 .telemetry .actions{display:grid;grid-template-columns:1fr 1fr}
-.telemetry .actions button{font-size:12px;padding:10px 7px}
+.telemetry .actions button{font-size:12px;padding:10px 7px;min-width:0}
 .telemetry .wide{grid-column:1/-1}
 .footer-note{font-size:11px;color:var(--muted);margin:10px 0 0}
 .table-wrap{overflow:auto;background:var(--panel);border:1px solid #80cbc42b;padding:12px;border-radius:6px}
@@ -111,10 +153,25 @@ tbody tr:nth-child(even){background:var(--panel2)}
 .history-note{color:var(--muted);margin:12px 0}
 .hidden{display:none!important}
 .notification{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#455a64;border:1px solid #80cbc4;padding:11px 18px;border-radius:4px;z-index:5}
-@media(max-width:900px){.simulation{grid-template-columns:1fr}.visuals{grid-template-rows:minmax(340px,55vh) auto 150px}.form-layout{grid-template-columns:1fr 1.4fr}.telemetry .actions{grid-template-columns:repeat(2,1fr)}}
+.tutorial-backdrop{position:fixed;z-index:10;inset:0;background:#03070bd9}
+.tutorial-popover{position:fixed;z-index:100;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));max-height:calc(100svh - 36px);overflow:auto;padding:20px;background:var(--panel);border:1px solid var(--yellow);border-radius:6px;box-shadow:0 18px 60px #000b}
+.tutorial-popover .eyebrow{margin:0 0 8px}
+.tutorial-popover h2{margin:0 0 8px}
+.tutorial-popover p:not(.eyebrow){margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.55}
+.tutorial-progress{height:4px;margin:0 0 15px;background:#607d8b;border-radius:3px;overflow:hidden}
+.tutorial-progress span{display:block;width:0;height:100%;background:var(--yellow);transition:width .2s}
+.tutorial-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tutorial-actions button{flex:1;min-width:110px;padding:10px;font-size:11px}
+.tutorial-highlight{position:relative!important;z-index:11!important;outline:3px solid var(--yellow)!important;outline-offset:3px!important;box-shadow:0 0 0 5px #80cbc455!important;filter:brightness(1.35)}
+body.tutorial-active header,body.tutorial-active .home{z-index:11}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:1000px){.form-layout{grid-template-columns:1fr}.form-layout>aside{order:2}.simulation{flex:initial;grid-template-columns:1fr}.visuals{grid-template-rows:minmax(340px,55vh) auto auto}.telemetry{max-height:none;overflow:visible}.telemetry .actions{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){
   .shell{padding:17px 13px}
-  header{min-height:36px;margin-bottom:8px}
+  body[data-page="flight"] .shell{height:auto;min-height:100svh}
+  header{min-height:36px;margin-bottom:8px;align-items:flex-start}
+  .header-tools{align-items:flex-end;flex-direction:column;gap:5px}
+  .accessibility-toggle{padding:8px;font-size:9px}
   .brand{font-size:9px}
   .tag{font-size:8px}
   .home{min-height:calc(100svh - 78px)}
@@ -124,14 +181,24 @@ tbody tr:nth-child(even){background:var(--panel2)}
   .destinations{gap:7px;margin:22px 0 25px}
   .destinations span{padding:7px 8px;font-size:8px}
   #start-button{min-width:185px}
+  .home-actions{flex-direction:column;align-items:stretch;width:min(280px,100%);margin-top:15px}
+  .home-actions button{width:100%;min-height:44px}
   .hero-art{top:auto;right:-4%;bottom:-9svh;width:min(65svh,88vw);height:min(65svh,88vw);opacity:1;filter:brightness(1.25);transform:none}
   .home,.form-layout{grid-template-columns:1fr}
   .fields{grid-template-columns:1fr}
   .simulation{gap:12px}
-  .visuals{grid-template-rows:minmax(300px,50vh) auto 155px}
+  .visuals{grid-template-rows:minmax(300px,50vh) auto auto}
   .sliders{grid-template-columns:1fr}
   .telemetry .actions{grid-template-columns:1fr 1fr}
   .velocity-comparison{grid-template-columns:1fr}
+  button{min-height:44px}
+  .control input,.control select,.mission-preset select,.slider input{min-height:44px}
+  .fields{gap:0 10px}
+  .chart{height:170px}
+  .chart-heading{align-items:flex-start;flex-direction:column}
+  .chart-heading select{margin-left:0}
+  .tutorial-popover{bottom:10px;padding:16px}
+  .tutorial-actions button{min-width:calc(50% - 8px)}
 }
 </style>
 </head>
@@ -139,16 +206,17 @@ tbody tr:nth-child(even){background:var(--panel2)}
 <main class="shell">
   <header>
     <div><span class="brand">CONCORDIA UNIVERSAL</span><h1 id="page-title">Una misión te espera</h1><div class="subtitle" id="page-subtitle">Explora nuevos mundos y pon a prueba la velocidad de escape.</div></div>
-    <span class="tag" id="page-tag">CENTRO DE EXPLORACIÓN</span>
+    <div class="header-tools"><button type="button" class="accessibility-toggle" id="contrast-toggle" aria-pressed="false">ALTO CONTRASTE</button><span class="tag" id="page-tag">CENTRO DE EXPLORACIÓN</span></div>
   </header>
   <section id="home" class="home">
-    <div class="home-copy"><span class="eyebrow">PROGRAMA DE EXPLORACIÓN ESPACIAL</span><div class="hero-title">Más allá del cielo.<br>Empieza aquí.</div><p class="muted">Elige un destino. Diseña tu lanzamiento. Descubre hasta dónde puede llegar tu cohete.</p><div class="destinations"><span>TIERRA</span><span>LUNA</span><span>MARTE</span><span>JÚPITER</span></div><div><button class="primary" id="start-button">INICIAR MISIÓN &nbsp; ↗</button></div><p class="footer-note" id="audio-home-status">Efectos de sonido disponibles en este navegador</p></div>
-    <img id="cover" class="hero-art" src="./tierra-apollo17.jpg" alt="La Tierra vista desde el espacio durante la misión Apolo 17">
+    <div class="home-copy"><span class="eyebrow">PROGRAMA DE EXPLORACIÓN ESPACIAL</span><div class="hero-title">Más allá del cielo.<br>Empieza aquí.</div><p class="muted">Elige un destino. Diseña tu lanzamiento. Descubre hasta dónde puede llegar tu cohete.</p><div class="destinations"><span>TIERRA</span><span>LUNA</span><span>MARTE</span><span>JÚPITER</span></div><div class="home-actions"><button class="primary" id="start-button">INICIAR MISIÓN &nbsp; ↗</button><button type="button" class="secondary" id="demo-launch-button">LANZAMIENTO DE PRUEBA</button><button type="button" class="secondary" id="tutorial-start-button">TUTORIAL DEL SIMULADOR</button></div><p class="footer-note" id="audio-home-status">Efectos de sonido disponibles en este navegador</p></div>
+    <img id="cover" class="hero-art" src="assets/tierra-apollo17.jpg" alt="La Tierra vista desde el espacio durante la misión Apolo 17">
     <span class="image-credit">Imagen: NASA / Apollo 17 · AS17-148-22727</span>
   </section>
   <section id="config" class="form-layout hidden">
     <aside class="card"><h2>Antes de empezar</h2><div style="width:46px;height:3px;background:var(--yellow);margin:13px 0 20px"></div><div class="steps"><div class="step"><b class="step-num">01</b><div><b>Elige destino</b><p>Selecciona un planeta o define uno propio.</p></div></div><div class="step"><b class="step-num">02</b><div><b>Configura el cohete</b><p>Define combustible, empuje, consumo y ángulo.</p></div></div><div class="step"><b class="step-num">03</b><div><b>Observa el vuelo</b><p>Sigue las gráficas, la trayectoria y la telemetría.</p></div></div></div><div class="eyebrow">CONTROLES DURANTE LA SIMULACIÓN</div><p class="key-help">ESPACIO Pausar / reanudar &nbsp; R Reiniciar &nbsp; Q Salir</p></aside>
     <section class="card"><div class="eyebrow">DATOS DE LA MISIÓN</div><h2 style="margin:5px 0 18px">Parámetros de lanzamiento</h2>
+      <div class="mission-preset"><label for="mission-preset">Perfil de misión</label><select id="mission-preset"><option value="test">Vuelo de prueba</option><option value="orbit">Perfil de órbita terrestre</option><option value="escape">Escape terrestre</option><option value="custom">Configuración personalizada</option></select><p class="preset-description" id="preset-description">Parámetros iniciales equilibrados para explorar el lanzamiento. Puedes ajustar cualquier valor.</p></div>
       <div class="field"><label for="planet">Planeta</label><small class="field-help">El destino cambia la gravedad, la velocidad de escape y la atmósfera.</small><div class="control"><select id="planet"><option>Tierra</option><option>Luna</option><option>Marte</option><option>Jupiter</option><option>Personalizado</option></select></div></div>
       <div id="custom-fields" class="fields hidden">
         <div class="field"><label for="planet-mass">Masa del planeta</label><small class="field-help">Más masa implica mayor atracción gravitatoria.</small><div class="control"><input id="planet-mass" value="5.972e24" inputmode="decimal"><span class="unit">kg</span></div></div>
@@ -157,15 +225,20 @@ tbody tr:nth-child(even){background:var(--panel2)}
         <div class="field"><label for="density">Densidad atmosférica</label><small class="field-help">Una atmósfera más densa produce más resistencia al avance.</small><div class="control"><input id="density" value="1.225" inputmode="decimal"><span class="unit">kg/m³</span></div></div>
         <div class="field"><label for="scale-height">Altura de escala</label><small class="field-help">Indica qué tan rápido disminuye la densidad al ganar altura.</small><div class="control"><input id="scale-height" value="8500" inputmode="decimal"><span class="unit">m</span></div></div>
       </div>
-      <div class="fields">
-        <div class="field"><label for="dry-mass">Masa seca</label><small class="field-help">Masa del cohete sin combustible; más masa reduce la aceleración.</small><div class="control"><input id="dry-mass" value="50000" inputmode="decimal"><span class="unit">kg</span></div></div>
-        <div class="field"><label for="fuel">Combustible</label><small class="field-help">Cantidad disponible; determina cuánto puede durar la propulsión.</small><div class="control"><input id="fuel" value="500000" inputmode="decimal"><span class="unit">kg</span></div></div>
-        <div class="field"><label for="thrust">Empuje del motor</label><small class="field-help">Fuerza del motor; más empuje aumenta la aceleración.</small><div class="control"><input id="thrust" value="8500000" inputmode="decimal"><span class="unit">N</span></div></div>
-        <div class="field"><label for="consumption">Consumo</label><small class="field-help">Combustible usado por segundo; más consumo agota antes la reserva.</small><div class="control"><input id="consumption" value="350" inputmode="decimal"><span class="unit">kg/s</span></div></div>
-        <div class="field"><label for="angle">Ángulo desde vertical</label><small class="field-help">Dirección del empuje: 0° es vertical; los ángulos positivos inclinan a la derecha.</small><div class="control"><input id="angle" value="0" inputmode="decimal"><span class="unit">grados</span></div></div>
-        <div class="field"><label for="drag">Coeficiente de arrastre</label><small class="field-help">Resistencia aerodinámica; un valor mayor frena más al cohete.</small><div class="control"><input id="drag" value="0.5" inputmode="decimal"><span class="unit">Cd</span></div></div>
-        <div class="field"><label for="area">Área frontal</label><small class="field-help">Superficie expuesta al aire; más área aumenta el arrastre.</small><div class="control"><input id="area" value="10" inputmode="decimal"><span class="unit">m²</span></div></div>
-      </div>
+      <section class="setup-section" aria-labelledby="stage-one-title"><h3 id="stage-one-title">Etapa 1 · motor y combustible</h3>
+        <div class="fields">
+          <div class="field"><label for="dry-mass">Masa seca</label><small class="field-help">Estructura de esta etapa; se separa al agotarse su combustible.</small><div class="control"><input id="dry-mass" value="50000" inputmode="decimal"><span class="unit">kg</span></div></div>
+          <div class="field"><label for="fuel">Combustible</label><small class="field-help">Reserva de la primera etapa.</small><div class="control"><input id="fuel" value="500000" inputmode="decimal"><span class="unit">kg</span></div></div>
+          <div class="field"><label for="thrust">Empuje del motor</label><small class="field-help">Fuerza aplicada mientras esta etapa está activa.</small><div class="control"><input id="thrust" value="8500000" inputmode="decimal"><span class="unit">N</span></div></div>
+          <div class="field"><label for="consumption">Consumo</label><small class="field-help">Combustible usado por segundo.</small><div class="control"><input id="consumption" value="350" inputmode="decimal"><span class="unit">kg/s</span></div></div>
+        </div>
+      </section>
+      <section class="setup-section" aria-labelledby="stages-title"><h3 id="stages-title">Etapas adicionales</h3><div id="additional-stages" class="stage-list" aria-live="polite"></div><button type="button" class="add-stage-button" id="add-stage-button">+ AÑADIR ETAPA</button><small class="field-help" id="stage-help">Al agotarse una etapa, su estructura se desprende y se enciende automáticamente la siguiente. Máximo 4 etapas.</small></section>
+      <details class="advanced-settings"><summary>Orientación y aerodinámica</summary><div class="fields">
+        <div class="field"><label for="angle">Ángulo desde vertical</label><small class="field-help">0° es vertical; el ángulo se mantiene fijo durante el vuelo.</small><div class="control"><input id="angle" value="0" inputmode="decimal"><span class="unit">grados</span></div></div>
+        <div class="field"><label for="drag">Coeficiente de arrastre</label><small class="field-help">Un valor mayor aumenta la resistencia del aire.</small><div class="control"><input id="drag" value="0.5" inputmode="decimal"><span class="unit">Cd</span></div></div>
+        <div class="field"><label for="area">Área frontal</label><small class="field-help">Superficie expuesta al aire.</small><div class="control"><input id="area" value="10" inputmode="decimal"><span class="unit">m²</span></div></div>
+      </div></details>
       <p class="footer-note">El combustible se consume hasta agotarse; el empuje sigue el ángulo seleccionado.</p><div class="error" id="config-error" role="alert"></div>
       <div class="actions"><button class="primary" id="launch-button">INICIAR SIMULACIÓN</button><button id="back-home">VOLVER AL INICIO</button><button id="open-history">HISTORIAL Y COMPARACIÓN</button></div>
     </section>
@@ -173,17 +246,30 @@ tbody tr:nth-child(even){background:var(--panel2)}
   <section id="flight" class="simulation hidden">
     <div class="visuals"><div class="canvas-wrap"><canvas id="flight-canvas" aria-label="Trayectoria del cohete y flechas de empuje, gravedad y resistencia del aire"></canvas><div id="layer-notice" class="layer-notice hidden" role="status" aria-live="polite"></div></div>
       <div class="sliders"><div class="slider"><label for="speed">VELOCIDAD DE SIMULACIÓN <span id="speed-value">1.5×</span></label><input id="speed" type="range" min="1" max="3" step=".1" value="1.5"></div><div class="camera-controls"><p>Rueda: zoom · Arrastra: cámara · Clic: explotar</p><button type="button" id="reset-camera">CENTRAR VISTA</button></div></div>
-      <canvas id="chart" class="chart" aria-label="Gráficas de altitud y velocidad"></canvas>
+      <section class="chart-panel" aria-label="Datos del vuelo">
+        <div class="chart-heading"><label for="chart-metric">GRÁFICA <select id="chart-metric"><option value="height">Altitud</option><option value="velocity">Velocidad</option><option value="fuel">Combustible</option></select></label><p class="chart-readout" id="chart-readout">Mueve el cursor o toca la gráfica para explorar el vuelo.</p></div>
+        <canvas id="chart" class="chart" tabindex="0" role="img" aria-describedby="chart-readout" aria-label="Gráfica temporal interactiva de altitud, velocidad o combustible. Usa las flechas izquierda y derecha para explorar."></canvas>
+      </section>
     </div>
     <aside class="card telemetry"><h2>TELEMETRÍA</h2><div class="status" id="flight-status">EN VUELO</div><div class="metrics">
-      <div class="metric"><small>Tiempo simulado</small><strong id="metric-time">0.0 h</strong></div><div class="metric"><small>Altura actual</small><strong id="metric-height">0 km</strong></div><div class="metric"><small>Altura máxima</small><strong id="metric-max">0 km</strong></div><div class="metric"><small>Velocidad actual</small><strong id="metric-velocity">0.00 km/s</strong></div><div class="metric"><small>Combustible restante</small><strong id="metric-fuel">0 kg</strong></div><div class="metric velocity-compare-metric"><small>Velocidad actual / escape (referencia en superficie)</small><strong id="metric-speed-compare">0.00 / 0.00 km/s</strong><div class="comparison-track" role="progressbar" aria-label="Velocidad actual como porcentaje de la velocidad de escape" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="escape-progress"></span></div><small id="metric-speed-percent">0 % de la velocidad de escape</small></div></div>
-      <p class="eyebrow" style="margin:15px 0 4px;color:var(--muted)">PREDICCIÓN INICIAL / RESULTADO</p><p class="prediction" id="result">Motor activo; trayectoria determinada durante el vuelo.</p><div class="reference" id="reference"></div><p class="footer-note" id="audio-flight-status">Audio activo</p><p class="footer-note">Atajos: ESPACIO pausa, R reinicia, Q vuelve a configuración.</p>
-      <div class="actions"><button class="primary" id="pause-button">PAUSAR</button><button id="reset-button">REINICIAR</button><button id="mute-button" class="wide">SILENCIAR AUDIO</button><button id="configure-button" class="primary wide">VOLVER A CONFIGURAR</button></div>
+      <div class="metric"><small>Tiempo simulado</small><strong id="metric-time">0.0 h</strong></div><div class="metric"><small>Altura actual</small><strong id="metric-height">0 km</strong></div><div class="metric"><small>Altura máxima</small><strong id="metric-max">0 km</strong></div><div class="metric"><small>Velocidad actual</small><strong id="metric-velocity">0.00 km/s</strong></div><div class="metric"><small>Combustible restante</small><strong id="metric-fuel">0 kg</strong></div><div class="metric"><small>Etapa activa</small><strong id="metric-stage">1 / 1</strong></div><div class="metric velocity-compare-metric"><small>Velocidad actual / escape (referencia en superficie)</small><strong id="metric-speed-compare">0.00 / 0.00 km/s</strong><div class="comparison-track" role="progressbar" aria-label="Velocidad actual como porcentaje de la velocidad de escape" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="escape-progress"></span></div><small id="metric-speed-percent">0 % de la velocidad de escape</small></div></div>
+      <p class="eyebrow" style="margin:15px 0 4px;color:var(--muted)">PREDICCIÓN INICIAL / RESULTADO</p><p class="prediction" id="result">Motor activo; trayectoria determinada durante el vuelo.</p><p class="result-explanation" id="result-explanation" role="status" aria-live="polite"></p><div class="reference" id="reference"></div>
+      <details class="event-log"><summary id="event-log-title">REGISTRO DE VUELO <span id="event-log-count">0 eventos</span></summary><ol class="event-log-list" id="event-log" role="log" aria-live="polite" aria-relevant="additions"></ol></details>
+      <p class="footer-note" id="audio-flight-status">Audio activo</p><p class="footer-note">Atajos: ESPACIO pausa · N paso manual · R reinicia · Q configuración.</p>
+      <div class="actions"><button class="primary" id="pause-button">PAUSAR</button><button id="reset-button">REINICIAR</button><button type="button" id="step-button" class="wide" disabled>AVANZAR UN PASO</button><button type="button" id="visitor-toggle" class="wide" aria-pressed="false">ACTIVAR ALIENS Y NAVES</button><button id="mute-button" class="wide">SILENCIAR AUDIO</button><button id="configure-button" class="primary wide">VOLVER A CONFIGURAR</button></div>
     </aside>
   </section>
-  <section id="history" class="hidden"><div class="table-wrap"><div class="history-actions"><button id="delete-selected-button" class="danger" disabled>ELIMINAR SELECCIONADAS</button><button id="delete-all-button" class="danger" disabled>ELIMINAR TODO</button></div><table><thead><tr><th><input id="select-all-missions" class="history-select-all" type="checkbox" aria-label="Seleccionar todas las misiones"></th><th>Fecha</th><th>Destino</th><th>Altura máxima (km)</th><th>Tiempo (s)</th><th>Velocidad final (km/s)</th><th>Resultado</th><th>Acciones</th></tr></thead><tbody id="history-body"></tbody></table></div><div class="velocity-comparison" aria-labelledby="velocity-comparison-title"><h2 id="velocity-comparison-title">Comparar velocidades finales</h2><label for="compare-first">Primera misión<select id="compare-first"></select></label><label for="compare-second">Segunda misión<select id="compare-second"></select></label><div class="comparison-result" id="comparison-result" aria-live="polite"><div class="comparison-bars"><div class="comparison-bar-row"><span id="comparison-first-name">Misión 1</span><div class="comparison-bar"><span id="comparison-first-bar"></span></div><strong id="comparison-first-speed">—</strong></div><div class="comparison-bar-row"><span id="comparison-second-name">Misión 2</span><div class="comparison-bar"><span id="comparison-second-bar"></span></div><strong id="comparison-second-speed">—</strong></div></div><p class="velocity-comparison-summary" id="comparison-summary">Guarda al menos dos misiones para compararlas.</p></div></div><p class="history-note" id="history-note"></p><div class="actions"><button class="primary" id="export-button">EXPORTAR CSV</button><button id="history-back">VOLVER A LA MISIÓN</button></div></section>
+  <section id="history" class="hidden"><div class="table-wrap"><div class="history-actions"><button id="delete-selected-button" class="danger" disabled>ELIMINAR SELECCIONADAS</button><button id="delete-all-button" class="danger" disabled>ELIMINAR TODO</button></div><table><thead><tr><th><input id="select-all-missions" class="history-select-all" type="checkbox" aria-label="Seleccionar todas las misiones"></th><th>Fecha</th><th>Destino</th><th>Etapas</th><th>Altura máxima (km)</th><th>Tiempo (s)</th><th>Velocidad final (km/s)</th><th>Resultado</th><th>Acciones</th></tr></thead><tbody id="history-body"></tbody></table></div><div class="velocity-comparison" aria-labelledby="velocity-comparison-title"><h2 id="velocity-comparison-title">Comparar velocidades finales</h2><label for="compare-first">Primera misión<select id="compare-first"></select></label><label for="compare-second">Segunda misión<select id="compare-second"></select></label><div class="comparison-result" id="comparison-result" aria-live="polite"><div class="comparison-bars"><div class="comparison-bar-row"><span id="comparison-first-name">Misión 1</span><div class="comparison-bar"><span id="comparison-first-bar"></span></div><strong id="comparison-first-speed">—</strong></div><div class="comparison-bar-row"><span id="comparison-second-name">Misión 2</span><div class="comparison-bar"><span id="comparison-second-bar"></span></div><strong id="comparison-second-speed">—</strong></div></div><p class="velocity-comparison-summary" id="comparison-summary">Guarda al menos dos misiones para compararlas.</p></div></div><p class="history-note" id="history-note"></p><div class="actions"><button class="primary" id="export-button">EXPORTAR CSV</button><button id="history-back">VOLVER A LA MISIÓN</button></div></section>
 </main>
 <div id="notification" class="notification hidden" role="status"></div>
+<div id="tutorial-backdrop" class="tutorial-backdrop hidden"></div>
+<section id="tutorial-popover" class="tutorial-popover hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-describedby="tutorial-description">
+  <p id="tutorial-progress-label" class="eyebrow">GUÍA DEL SIMULADOR</p>
+  <div class="tutorial-progress" aria-hidden="true"><span id="tutorial-progress-bar"></span></div>
+  <h2 id="tutorial-title"></h2>
+  <p id="tutorial-description"></p>
+  <div class="tutorial-actions"><button type="button" id="tutorial-previous" class="secondary">ANTERIOR</button><button type="button" id="tutorial-next" class="primary">SIGUIENTE</button><button type="button" id="tutorial-exit" class="secondary">SALIR</button></div>
+</section>
 <script>
 "use strict";
 (() => {
@@ -197,7 +283,7 @@ tbody tr:nth-child(even){background:var(--panel2)}
   };
   const $=id=>document.getElementById(id);
   const pages=["home","config","flight","history"];
-  const state={page:"home",flight:null,raf:0,lastFrameTime:0,paused:false,finished:false,muted:false,audio:null,motorNodes:null,motorTimer:0,lastHover:0,notificationTimer:0,layerNoticeTimer:0,camera:{zoom:1,panX:0,panY:0},cameraDrag:null};
+  const state={page:"home",flight:null,raf:0,lastFrameTime:0,paused:false,finished:false,muted:false,showSpaceVisitors:false,applyingPreset:false,nextStageId:2,chartCursorIndex:null,audio:null,motorNodes:null,motorTimer:0,lastHover:0,notificationTimer:0,layerNoticeTimer:0,camera:{zoom:1,panX:0,panY:0},cameraDrag:null,tutorialIndex:-1,tutorialTarget:null,tutorialSnapshot:null};
   function showPage(page){
     state.page=page; document.body.dataset.page=page; pages.forEach(id=>$(id).classList.toggle("hidden",id!==page));
     const meta={
@@ -230,51 +316,186 @@ tbody tr:nth-child(even){background:var(--panel2)}
     if(!Number.isFinite(dt)||dt<=0)throw Error("No se pudo calcular un paso de tiempo estable.");
     return {mu,radius,escape,rotation,dt};
   }
+  const stageDefaults=[
+    {dry:12000,fuel:180000,thrust:2400000,consumption:130},
+    {dry:5000,fuel:65000,thrust:850000,consumption:55},
+    {dry:2500,fuel:28000,thrust:380000,consumption:24}
+  ];
+  function makeStageField(stageId,key,label,value,unit,help){
+    const field=document.createElement("div");field.className="field";
+    const id=`stage-${stageId}-${key}`,caption=document.createElement("label");caption.htmlFor=id;caption.textContent=label;
+    const hint=document.createElement("small");hint.className="field-help";hint.textContent=help;
+    const control=document.createElement("div");control.className="control";
+    const input=document.createElement("input");input.id=id;input.value=String(value);input.inputMode="decimal";input.dataset.stageField=key;
+    const suffix=document.createElement("span");suffix.className="unit";suffix.textContent=unit;
+    control.append(input,suffix);field.append(caption,hint,control);return field;
+  }
+  function refreshStageControls(){
+    const cards=$("additional-stages").querySelectorAll(".stage-card");
+    cards.forEach((card,index)=>{card.querySelector("summary").textContent=`Etapa ${index+2} · motor y combustible`;card.querySelector(".stage-heading button").setAttribute("aria-label",`Quitar etapa ${index+2}`);});
+    $("add-stage-button").disabled=cards.length>=stageDefaults.length;
+    $("stage-help").textContent=`Al agotarse una etapa, su estructura se desprende y se enciende automáticamente la siguiente. ${cards.length+1} de ${stageDefaults.length+1} etapas configuradas.`;
+  }
+  function addStage(values=stageDefaults[$("additional-stages").children.length]){
+    const container=$("additional-stages");
+    if(container.children.length>=stageDefaults.length)return;
+    container.querySelectorAll(".stage-card").forEach(card=>{card.open=false;});
+    const card=document.createElement("details");card.className="stage-card";card.open=true;
+    const summary=document.createElement("summary");summary.textContent=`Etapa ${container.children.length+2} · motor y combustible`;
+    const heading=document.createElement("div");heading.className="stage-heading";
+    const description=document.createElement("strong");description.textContent="Motor y combustible";
+    const remove=document.createElement("button");remove.type="button";remove.textContent="QUITAR";remove.setAttribute("aria-label",`Quitar etapa ${container.children.length+2}`);
+    remove.addEventListener("click",()=>{card.remove();refreshStageControls();if(!state.applyingPreset){$("mission-preset").value="custom";$("preset-description").textContent="Configuración personalizada. Los cambios manuales se aplicarán al próximo lanzamiento.";}});
+    heading.append(description,remove);
+    const fields=document.createElement("div");fields.className="fields";
+    fields.append(
+      makeStageField(state.nextStageId,"dry","Masa seca",values.dry,"kg","Masa estructural que se desprende al agotarse el combustible."),
+      makeStageField(state.nextStageId,"fuel","Combustible",values.fuel,"kg","Reserva de combustible de esta etapa."),
+      makeStageField(state.nextStageId,"thrust","Empuje",values.thrust,"N","Empuje del motor mientras la etapa está activa."),
+      makeStageField(state.nextStageId,"consumption","Consumo",values.consumption,"kg/s","Combustible consumido por segundo.")
+    );
+    card.append(summary,heading,fields);container.append(card);state.nextStageId++;refreshStageControls();
+    if(!state.applyingPreset){$("mission-preset").value="custom";$("preset-description").textContent="Configuración personalizada. Los cambios manuales se aplicarán al próximo lanzamiento.";}
+  }
+  const missionPresets={
+    test:{planet:"Tierra",dry:50000,fuel:500000,thrust:8500000,consumption:350,angle:0,drag:.5,area:10,stages:[],description:"Vuelo de prueba con los parámetros iniciales. Ajusta cualquier valor antes del lanzamiento."},
+    orbit:{planet:"Tierra",dry:50000,fuel:420000,thrust:8500000,consumption:350,angle:18,drag:.5,area:10,stages:[{dry:12000,fuel:180000,thrust:2400000,consumption:130}],description:"Perfil orientativo de varias etapas para estudiar una trayectoria ligada. El ángulo permanece fijo y no garantiza una órbita."},
+    escape:{planet:"Tierra",dry:42000,fuel:520000,thrust:9000000,consumption:350,angle:0,drag:.45,area:9,stages:[{dry:9000,fuel:210000,thrust:2600000,consumption:120}],description:"Perfil de dos etapas orientado a superar la velocidad de escape terrestre. El resultado depende de la trayectoria simulada."}
+  };
+  function applyMissionPreset(){
+    const preset=missionPresets[$("mission-preset").value];
+    if(!preset){$("preset-description").textContent="Ajusta los parámetros manualmente para definir tu propia misión.";return;}
+    state.applyingPreset=true;
+    try{
+      $("planet").value=preset.planet;
+      $("dry-mass").value=String(preset.dry);$("fuel").value=String(preset.fuel);
+      $("thrust").value=String(preset.thrust);$("consumption").value=String(preset.consumption);
+      $("angle").value=String(preset.angle);$("drag").value=String(preset.drag);$("area").value=String(preset.area);
+      $("additional-stages").replaceChildren();state.nextStageId=2;
+      preset.stages.forEach(stage=>addStage(stage));
+      $("preset-description").textContent=preset.description;
+      $("planet").dispatchEvent(new Event("change"));
+    }finally{state.applyingPreset=false;}
+  }
+  function markPresetCustom(event){
+    if(state.applyingPreset||event.target.id==="mission-preset")return;
+    $("mission-preset").value="custom";
+    $("preset-description").textContent="Configuración personalizada. Los cambios manuales se aplicarán al próximo lanzamiento.";
+  }
+  function captureConfig(){
+    const values={};
+    $("config").querySelectorAll("input,select").forEach(control=>{
+      if(control.closest("#additional-stages"))return;
+      values[control.id]=control.value;
+    });
+    const stages=Array.from($("additional-stages").querySelectorAll(".stage-card"),card=>({
+      open:card.open,
+      values:Object.fromEntries(Array.from(card.querySelectorAll("input[data-stage-field]"),input=>[input.dataset.stageField,input.value]))
+    }));
+    return {values,stages,advancedOpen:$("config").querySelector(".advanced-settings").open,presetDescription:$("preset-description").textContent,configError:$("config-error").textContent};
+  }
+  function restoreConfig(snapshot){
+    state.applyingPreset=true;
+    try{
+      $("additional-stages").replaceChildren();state.nextStageId=2;
+      snapshot.stages.forEach(stage=>addStage(stage.values));
+      Object.entries(snapshot.values).forEach(([id,value])=>{if($(id))$(id).value=value;});
+      $("additional-stages").querySelectorAll(".stage-card").forEach((card,index)=>{card.open=snapshot.stages[index].open;});
+      refreshStageControls();
+      $("config").querySelector(".advanced-settings").open=snapshot.advancedOpen;
+      $("preset-description").textContent=snapshot.presetDescription;
+      $("config-error").textContent=snapshot.configError;
+      $("planet").dispatchEvent(new Event("change"));
+    }finally{state.applyingPreset=false;}
+  }
+  function startTestLaunch(){
+    const snapshot=captureConfig();
+    $("mission-preset").value="test";applyMissionPreset();startFlight();
+    const started=state.page==="flight";
+    const launchError=started?"":$("config-error").textContent;
+    restoreConfig(snapshot);
+    if(!started)notify("No se pudo iniciar el lanzamiento de prueba. "+launchError);
+  }
   function readRocket(){
-    const r={dry:number("dry-mass","La masa seca"),fuel:number("fuel","El combustible"),thrust:number("thrust","El empuje"),consumption:number("consumption","El consumo"),angle:number("angle","El ángulo",{zero:true}),drag:number("drag","El coeficiente de arrastre",{zero:true}),area:number("area","El área frontal")};
+    const readStage=(dryId,fuelId,thrustId,consumptionId,label)=>({
+      dry:number(dryId,`La masa seca de ${label}`),
+      fuel:number(fuelId,`El combustible de ${label}`),
+      thrust:number(thrustId,`El empuje de ${label}`),
+      consumption:number(consumptionId,`El consumo de ${label}`)
+    });
+    const stages=[readStage("dry-mass","fuel","thrust","consumption","la etapa 1")];
+    $("additional-stages").querySelectorAll(".stage-card").forEach((card,index)=>{
+      const inputs=card.querySelectorAll("input");
+      stages.push(readStage(inputs[0].id,inputs[1].id,inputs[2].id,inputs[3].id,`la etapa ${index+2}`));
+    });
+    const r={stages,dry:stages.reduce((sum,stage)=>sum+stage.dry,0),fuel:stages.reduce((sum,stage)=>sum+stage.fuel,0),thrust:stages[0].thrust,consumption:stages[0].consumption,angle:number("angle","El ángulo",{zero:true}),drag:number("drag","El coeficiente de arrastre",{zero:true}),area:number("area","El área frontal")};
     if(r.angle < -90||r.angle>90)throw Error("El ángulo de lanzamiento debe estar entre -90 y 90 grados.");
     return r;
   }
   function densityAt(altitude,p){if(p.density===0)return 0;return p.density*Math.exp(Math.max(-745,-Math.max(0,altitude)/p.scale));}
-  function acceleration(x,y,vx,vy,mass,thrustFraction,p,r,mu,radius){
+  function acceleration(x,y,vx,vy,mass,thrustFraction,p,r,mu,radius,stage){
     const rad=Math.hypot(x,y); if(rad===0||mass<=0)throw Error("La posición y la masa del cohete deben ser positivas.");
     const f=-mu/(rad**3); let ax=f*x,ay=f*y;
     const dens=densityAt(Math.max(0,rad-radius),p),airX=p.rotation*y,airY=-p.rotation*x;
     const relX=vx-airX,relY=vy-airY,relative=Math.hypot(relX,relY);
     if(dens&&relative){const dragFactor=-.5*dens*r.drag*r.area*relative/mass;ax+=dragFactor*relX;ay+=dragFactor*relY;}
-    const angle=r.angle*Math.PI/180,thrustAccel=thrustFraction*r.thrust/mass;
+    const angle=r.angle*Math.PI/180,thrustAccel=thrustFraction*stage.thrust/mass;
     return [ax+thrustAccel*Math.sin(angle),ay+thrustAccel*Math.cos(angle)];
   }
-  function verlet(s,p,r,mu,radius,dt){
+  function verlet(s,p,r,mu,radius,dt,stage,totalMass){
     const [x,y,vx,vy,fuel]=s;
     if(!s.every(Number.isFinite)||!Number.isFinite(mu)||!Number.isFinite(radius)||!Number.isFinite(dt))throw Error("El estado de simulación debe ser finito.");
     if(fuel<0||dt<=0||mu<=0||radius<=0)throw Error("El combustible, paso de tiempo y planeta no son válidos.");
-    const burned=Math.min(fuel,r.consumption*dt),newFuel=Math.max(0,fuel-burned),mass=r.dry+(fuel+newFuel)/2;
-    const thrustFraction=burned?burned/(r.consumption*dt):0;
-    const [ax,ay]=acceleration(x,y,vx,vy,mass,thrustFraction,p,r,mu,radius);
+    const burned=Math.min(fuel,stage.consumption*dt),newFuel=Math.max(0,fuel-burned),mass=totalMass-burned/2;
+    const thrustFraction=burned?burned/(stage.consumption*dt):0;
+    const [ax,ay]=acceleration(x,y,vx,vy,mass,thrustFraction,p,r,mu,radius,stage);
     const nx=x+vx*dt+.5*ax*dt*dt,ny=y+vy*dt+.5*ay*dt*dt;
     if(Math.hypot(nx,ny)===0)throw Error("El paso de simulación alcanzó el centro del planeta.");
-    const [nax,nay]=acceleration(nx,ny,vx+ax*dt,vy+ay*dt,mass,thrustFraction,p,r,mu,radius);
+    const [nax,nay]=acceleration(nx,ny,vx+ax*dt,vy+ay*dt,mass,thrustFraction,p,r,mu,radius,stage);
     const next=[nx,ny,vx+.5*(ax+nax)*dt,vy+.5*(ay+nay)*dt,newFuel];
     if(!next.every(Number.isFinite))throw Error("El paso de simulación excedió el rango numérico.");
     return next;
   }
-  function physicsStep(s,p,r,mu,radius,dt){
+  function remainingFuel(f,stageIndex=f.stageIndex){return f.stageFuel.slice(stageIndex).reduce((sum,fuel)=>sum+fuel,0);}
+  function vehicleMass(f,stageIndex=f.stageIndex){
+    return f.rocket.stages.slice(stageIndex).reduce((mass,stage,index)=>mass+stage.dry+f.stageFuel[stageIndex+index],0);
+  }
+  function separateEmptyStages(f,stageEvents=null){
+    while(f.stageIndex<f.rocket.stages.length-1&&f.stageFuel[f.stageIndex]<=1e-9){
+      const message=`Etapa ${f.stageIndex+1} agotada; estructura separada.`;
+      if(stageEvents)stageEvents.push({offset:f.stepElapsed,message});else logFlightEvent(message);
+      f.stageIndex++;
+    }
+    if(f.stageFuel[f.stageIndex]<=1e-9)f.stageFuel[f.stageIndex]=0;
+    f.fuel=remainingFuel(f);
+  }
+  function physicsStep(f,dt){
     if(!Number.isFinite(dt)||dt<=0)throw Error("El paso de tiempo debe ser positivo y finito.");
-    let remaining=dt,substeps=0;
+    const work={...f,stageFuel:f.stageFuel.slice()},stageEvents=[];
+    let remaining=dt,substeps=0;work.stepElapsed=0;
     while(remaining>Math.max(1e-12,dt*1e-12)){
-      const [x,y,vx,vy,fuel]=s,rad=Math.hypot(x,y),mass=r.dry+fuel;
+      separateEmptyStages(work,stageEvents);
+      const stage=work.rocket.stages[work.stageIndex],fuel=work.stageFuel[work.stageIndex],mass=vehicleMass(work);
+      const {x,y,vx,vy}=work,rad=Math.hypot(x,y);
       if(rad<=0||mass<=0)throw Error("La posición y la masa del cohete deben ser positivas.");
-      const rel=Math.hypot(vx-p.rotation*y,vy+p.rotation*x),dens=densityAt(rad-radius,p);
-      const dragRate=.5*dens*r.drag*r.area*rel/mass;
+      const rel=Math.hypot(vx-work.planet.rotation*y,vy+work.planet.rotation*x),dens=densityAt(rad-work.radius,work.planet);
+      const dragRate=.5*dens*work.rocket.drag*work.rocket.area*rel/mass;
       let step=Math.min(remaining,dragRate>0?.2/dragRate:remaining);
-      const [ax,ay]=acceleration(x,y,vx,vy,mass,fuel>0?1:0,p,r,mu,radius),accel=Math.hypot(ax,ay);
+      if(fuel>0)step=Math.min(step,fuel/stage.consumption);
+      const [ax,ay]=acceleration(x,y,vx,vy,mass,fuel>0?1:0,work.planet,work.rocket,work.mu,work.radius,stage),accel=Math.hypot(ax,ay);
       if(accel>0)step=Math.min(step,.2*Math.sqrt(rad/accel));
       if(step<=1e-12)throw Error("El paso adaptativo de simulación es demasiado pequeño.");
-      s=verlet(s,p,r,mu,radius,step); remaining-=step;
+      const next=verlet([x,y,vx,vy,fuel],work.planet,work.rocket,work.mu,work.radius,step,stage,mass);
+      work.x=next[0];work.y=next[1];work.vx=next[2];work.vy=next[3];work.stageFuel[work.stageIndex]=next[4];work.fuel=remainingFuel(work);
+      remaining-=step;work.stepElapsed=dt-remaining;
+      if(fuel>1e-9&&next[4]<=1e-9&&work.stageIndex===work.rocket.stages.length-1){
+        stageEvents.push({offset:work.stepElapsed,message:`Etapa ${work.stageIndex+1} agotada; motor apagado.`});
+      }
+      separateEmptyStages(work,stageEvents);
       if(++substeps>5000)throw Error("Se excedió el límite de subpasos adaptativos.");
     }
-    return s;
+    f.x=work.x;f.y=work.y;f.vx=work.vx;f.vy=work.vy;f.fuel=work.fuel;f.stageIndex=work.stageIndex;f.stageFuel=work.stageFuel;
+    stageEvents.forEach(event=>logFlightEvent(event.message,event.offset));
   }
   function startFlight(){
     $("config-error").textContent="";
@@ -283,15 +504,20 @@ tbody tr:nth-child(even){background:var(--panel2)}
       const kinetic=.5*(rocket.dry+rocket.fuel)*params.rotation**2;
       if(!Number.isFinite(kinetic))throw Error("Los datos exceden el rango numérico.");
       clearLayerNotice();
-      state.flight={planet,rocket,...params,x:0,y:params.radius,previousX:0,previousY:params.radius,vx:params.rotation,vy:0,fuel:rocket.fuel,time:0,steps:0,accumulator:0,activeWallTime:0,maxHeight:0,trajectory:[],samples:[],layers:atmosphereLayers(planet),layerIndex:0,layerEnteredAt:0,visitors:[],visitorSpawnIn:.5,visualLimit:5,missionSaved:false,boostStartedAt:null,explosionStartedAt:null,result:"Motor activo; trayectoria determinada durante el vuelo."};
+      state.showSpaceVisitors=false;
+      $("visitor-toggle").setAttribute("aria-pressed","false");$("visitor-toggle").textContent="ACTIVAR ALIENS Y NAVES";
+      state.chartCursorTime=null;$("chart-readout").textContent="Mueve el cursor o toca la gráfica para explorar el vuelo.";
+      $("event-log").replaceChildren();$("result-explanation").textContent="";$("result-explanation").classList.remove("visible");
+      state.flight={planet,rocket,...params,x:0,y:params.radius,previousX:0,previousY:params.radius,vx:params.rotation,vy:0,fuel:rocket.fuel,stageIndex:0,stageFuel:rocket.stages.map(stage=>stage.fuel),time:0,steps:0,accumulator:0,activeWallTime:0,maxHeight:0,trajectory:[[0,params.radius,0]],samples:[],layers:atmosphereLayers(planet),layerIndex:0,layerEnteredAt:0,showSpaceVisitors:false,visitors:[],visitorSpawnIn:.5,visualLimit:5,missionSaved:false,boostStartedAt:null,explosionStartedAt:null,result:"Motor activo; trayectoria determinada durante el vuelo."};
       state.paused=false;state.finished=false;
       state.camera={zoom:1,panX:0,panY:0};state.cameraDrag=null;
       state.lastFrameTime=0;$("speed").value="1.5";$("speed-value").textContent="1.5×";
-      $("pause-button").textContent="PAUSAR";$("pause-button").disabled=false;
+      $("pause-button").textContent="PAUSAR";$("pause-button").disabled=false;$("step-button").disabled=true;
       $("flight-status").textContent="EN VUELO";$("flight-status").style.color="var(--green)";
       $("mute-button").textContent=state.muted?"ACTIVAR AUDIO":"SILENCIAR AUDIO";
-      $("reference").textContent=`Escape de referencia: ${(params.escape/1000).toFixed(2)} km/s\nEnergía cinética inicial: ${kinetic.toExponential(2)} J\nCombustión estimada: ${(rocket.fuel/rocket.consumption/60).toFixed(1)} min`;
-      showPage("flight");updateTelemetry();playSound("launch");state.raf=requestAnimationFrame(tick);
+      const burnMinutes=rocket.stages.reduce((sum,stage)=>sum+stage.fuel/stage.consumption,0)/60;
+      $("reference").textContent=`Escape de referencia: ${(params.escape/1000).toFixed(2)} km/s\nEnergía cinética inicial: ${kinetic.toExponential(2)} J\nCombustión estimada: ${burnMinutes.toFixed(1)} min · ${rocket.stages.length} etapa${rocket.stages.length===1?"":"s"}`;
+      showPage("flight");updateTelemetry();logFlightEvent("Simulación iniciada; motores de visitantes desactivados.");playSound("launch");state.raf=requestAnimationFrame(tick);
     }catch(error){$("config-error").textContent=error.message;}
   }
   function resizeCanvases(){
@@ -395,6 +621,7 @@ tbody tr:nth-child(even){background:var(--panel2)}
     f.visitors.push({kind,x,y,vx:vx/state.camera.zoom,vy:vy/state.camera.zoom,angle:Math.atan2(vy,vx),scale,phase:Math.random()*Math.PI*2,explodeAt:null});
   }
   function updateSpaceVisitors(f,elapsed,w,h){
+    if(!f.showSpaceVisitors){f.visitors=[];return;}
     const now=performance.now();f.visitorSpawnIn-=elapsed;
     if(f.visitorSpawnIn<=0){if(f.visitors.length<SPACE_VISITOR_LIMIT)spawnSpaceVisitor(f,w,h);f.visitorSpawnIn=1.15+Math.random()*1.25;}
     f.visitors=f.visitors.filter(visitor=>{
@@ -403,6 +630,18 @@ tbody tr:nth-child(even){background:var(--panel2)}
       const screenX=state.camera.panX+w/2+(visitor.x-w/2)*state.camera.zoom,screenY=state.camera.panY+h/2+(visitor.y-h/2)*state.camera.zoom;
       return screenX>=-70&&screenX<=w+70&&screenY>=-70&&screenY<=h+70;
     });
+  }
+  function formatFlightTime(seconds){
+    const minutes=Math.floor(seconds/60),remaining=(seconds-minutes*60).toFixed(1);
+    return minutes?`${minutes} min ${remaining} s`:`${remaining} s`;
+  }
+  function logFlightEvent(message,offset=0){
+    if(!state.flight)return;
+    const item=document.createElement("li"),eventTime=state.flight.time+offset;item.textContent=`${formatFlightTime(eventTime)} · ${message}`;
+    const log=$("event-log");log.append(item);
+    while(log.children.length>40)log.firstElementChild.remove();
+    $("event-log-count").textContent=`${log.children.length} ${log.children.length===1?"evento":"eventos"}`;
+    log.scrollTop=log.scrollHeight;
   }
   function atmosphereLayers(planet){
     if(planet.name==="Tierra")return [
@@ -435,7 +674,7 @@ tbody tr:nth-child(even){background:var(--panel2)}
       const crossingFraction=(boundary-previousHeight)/(height-previousHeight),crossingTime=f.time-f.dt*(1-crossingFraction);
       const duration=Math.max(0,crossingTime-f.layerEnteredAt);
       f.layerIndex++;f.layerEnteredAt=crossingTime;
-      showLayerNotice(`${layer.name} superada · ${formatLayerDuration(duration)} en esta capa`);playSound("layer");
+      showLayerNotice(`${layer.name} superada · ${formatLayerDuration(duration)} en esta capa`);logFlightEvent(`${layer.name} superada.`);playSound("layer");
     }
   }
   function drawFlightReadouts(ctx,w,h,planet,height,layers=atmosphereLayers(planet)){
@@ -584,13 +823,20 @@ tbody tr:nth-child(even){background:var(--panel2)}
     for(let i=0;i<trajectory.length-1;i+=interval)trajectoryPoints.push(screenPoint(trajectory[i][0],trajectory[i][1]));
     if(trajectory.length)trajectoryPoints.push(screenPoint(renderX,renderY));
     if(trajectoryPoints.length){ctx.beginPath();ctx.moveTo(...trajectoryPoints[0]);for(let i=1;i<trajectoryPoints.length-1;i++){const point=trajectoryPoints[i],next=trajectoryPoints[i+1];ctx.quadraticCurveTo(point[0],point[1],(point[0]+next[0])/2,(point[1]+next[1])/2);}ctx.lineTo(...trajectoryPoints[trajectoryPoints.length-1]);ctx.stroke();}
+    if(state.chartCursorTime!==null&&trajectory.length){
+      let selected=trajectory[0];
+      for(const point of trajectory)if(Math.abs(point[2]-state.chartCursorTime)<Math.abs(selected[2]-state.chartCursorTime))selected=point;
+      const [markerX,markerY]=screenPoint(selected[0],selected[1]);
+      ctx.strokeStyle="#fff176";ctx.fillStyle="#172126";ctx.lineWidth=2/zoom;ctx.beginPath();ctx.arc(markerX,markerY,7/zoom,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }
     const rocketAngle=f.rocket.angle*Math.PI/180,travel=(Math.max(w,h)/2+45)/zoom*boostProgress*boostProgress,rocketX=cx+Math.sin(rocketAngle)*travel,rocketY=rocketScreenY-Math.cos(rocketAngle)*travel;
     if(boostProgress>0){const tailX=-Math.sin(rocketAngle),tailY=Math.cos(rocketAngle),sideX=Math.cos(rocketAngle),sideY=Math.sin(rocketAngle);ctx.save();ctx.globalAlpha=boostProgress*.55;ctx.lineWidth=1+boostProgress*2;ctx.lineCap="round";for(let i=0;i<5;i++){const offset=(i-2)*4,start=11+boostProgress*8,end=start+12+boostProgress*75;ctx.strokeStyle=i%2?"#80cbc4":"#fffbd1";ctx.beginPath();ctx.moveTo(rocketX+tailX*start+sideX*offset,rocketY+tailY*start+sideY*offset);ctx.lineTo(rocketX+tailX*end+sideX*offset,rocketY+tailY*end+sideY*offset);ctx.stroke();}ctx.restore();}
     if(!state.finished||f.boostStartedAt!==null)drawRocket(ctx,rocketX,rocketY,rocketAngle,1.15,boostProgress);
-    const radius=Math.hypot(renderX,renderY),mass=f.rocket.dry+f.fuel,gravityForce=f.mu*mass/(radius*radius);
+    const radius=Math.hypot(renderX,renderY),mass=vehicleMass(f),gravityForce=f.mu*mass/(radius*radius);
     const relativeX=f.vx-f.planet.rotation*renderY,relativeY=f.vy+f.planet.rotation*renderX,relativeSpeed=Math.hypot(relativeX,relativeY);
     const density=densityAt(Math.max(0,radius-f.radius),f.planet),dragForce=.5*density*f.rocket.drag*f.rocket.area*relativeSpeed**2;
-    const thrustForce=f.fuel>0?f.rocket.thrust*Math.min(1,f.fuel/(f.rocket.consumption*f.dt)):0,maxForce=Math.max(gravityForce,dragForce,thrustForce,1);
+    const activeStage=f.rocket.stages[f.stageIndex],activeFuel=f.stageFuel[f.stageIndex];
+    const thrustForce=activeFuel>0?activeStage.thrust*Math.min(1,activeFuel/(activeStage.consumption*f.dt)):0,maxForce=Math.max(gravityForce,dragForce,thrustForce,1);
     drawForceArrow(ctx,rocketX-24,rocketY-21,Math.sin(rocketAngle),-Math.cos(rocketAngle),"#80cbc4","EMPUJE",thrustForce,maxForce);
     drawForceArrow(ctx,rocketX+19,rocketY+7,-renderX,renderY,"#ff7187","GRAVEDAD",gravityForce,maxForce);
     drawForceArrow(ctx,rocketX+22,rocketY-21,-relativeX,relativeY,"#f3a55b","RESISTENCIA",dragForce,maxForce);
@@ -603,20 +849,85 @@ tbody tr:nth-child(even){background:var(--panel2)}
     }
   }
   function drawChart(){
-    if(!state.flight||state.page!=="flight")return;const {ctx,w,h}=context("chart"),samples=state.flight.samples;ctx.clearRect(0,0,w,h);ctx.fillStyle="#263238";ctx.fillRect(0,0,w,h);
-    const areas=[{top:12,bottom:h/2-8,index:1,color:"#80cbc4",title:"ALTITUD",unit:"km"},{top:h/2+6,bottom:h-23,index:2,color:"#4db6ac",title:"VELOCIDAD",unit:"km/s"}],left=98,right=w-15;
-    for(const a of areas){ctx.fillStyle="#b0bec5";ctx.font="bold 10px Segoe UI";ctx.fillText(a.title,12,(a.top+a.bottom)/2+4);let max=Math.max(1,...samples.map(s=>s[a.index]));ctx.strokeStyle="#607d8b66";ctx.setLineDash([2,4]);for(let j=0;j<3;j++){const y=a.top+(a.bottom-a.top)*j/2;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();}ctx.setLineDash([]);ctx.fillStyle="#b0bec5";ctx.font="9px Segoe UI";ctx.textAlign="right";ctx.fillText(`${max.toFixed(1)} ${a.unit}`,right,a.top+10);ctx.textAlign="left";
-      if(samples.length>1){ctx.strokeStyle=a.color;ctx.lineWidth=2;ctx.beginPath();samples.forEach((s,i)=>{const x=left+(right-left)*i/(samples.length-1),y=a.bottom-(a.bottom-a.top)*s[a.index]/max;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}}
-    ctx.fillStyle="#b0bec5";ctx.font="9px Segoe UI";ctx.fillText(`Tiempo simulado: ${(state.flight.time/3600).toFixed(1)} h`,left,h-7);
+    if(!state.flight||state.page!=="flight")return;
+    const {ctx,w,h}=context("chart"),samples=state.flight.samples,definitions={
+      height:{label:"Altitud",key:"height",unit:"km",color:"#80cbc4"},
+      velocity:{label:"Velocidad",key:"velocity",unit:"km/s",color:"#f3a55b"},
+      fuel:{label:"Combustible",key:"fuel",unit:"kg",color:"#b39ddb"}
+    },metric=definitions[$("chart-metric").value]||definitions.height,left=48,right=w-14,top=18,bottom=h-34;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle=document.body.classList.contains("high-contrast")?"#080808":"#263238";ctx.fillRect(0,0,w,h);
+    const values=samples.map(sample=>sample[metric.key]),maximum=Math.max(1,...values),minimum=0,range=maximum-minimum||1;
+    ctx.font="9px Segoe UI";ctx.textAlign="right";ctx.textBaseline="middle";
+    for(let i=0;i<4;i++){
+      const ratio=i/3,y=top+(bottom-top)*ratio,value=maximum*(1-ratio);
+      ctx.strokeStyle=document.body.classList.contains("high-contrast")?"#777":"#607d8b66";ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+      ctx.fillStyle="#b0bec5";ctx.fillText(value.toLocaleString("es-ES",{maximumFractionDigits:1}),left-6,y);
+    }
+    ctx.setLineDash([]);ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.fillStyle="#b0bec5";ctx.fillText(metric.unit,6,top+9);
+    if(samples.length>1){
+      ctx.strokeStyle=metric.color;ctx.lineWidth=2;ctx.beginPath();
+      samples.forEach((sample,index)=>{
+        const x=left+(right-left)*index/(samples.length-1),y=bottom-(bottom-top)*(sample[metric.key]-minimum)/range;
+        if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      });
+      ctx.stroke();
+      ctx.fillStyle="#b0bec5";ctx.font="9px Segoe UI";
+      ctx.fillText(formatFlightTime(samples[0].time),left,bottom+20);ctx.textAlign="right";ctx.fillText(formatFlightTime(samples[samples.length-1].time),right,bottom+20);
+    }
+    if(state.chartCursorTime!==null&&samples.length){
+      let index=0;
+      for(let i=1;i<samples.length;i++)if(Math.abs(samples[i].time-state.chartCursorTime)<Math.abs(samples[index].time-state.chartCursorTime))index=i;
+      const sample=samples[index],x=left+(right-left)*index/Math.max(1,samples.length-1),y=bottom-(bottom-top)*(sample[metric.key]-minimum)/range;
+      ctx.strokeStyle="#fff176";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
+      ctx.fillStyle="#fff176";ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+      $("chart-readout").textContent=`${formatFlightTime(sample.time)} · ${metric.label.toLowerCase()}: ${sample[metric.key].toLocaleString("es-ES",{maximumFractionDigits:2})} ${metric.unit}`;
+    }
   }
   function updateTelemetry(){
     const f=state.flight;if(!f)return;const height=Math.max(0,Math.hypot(f.x,f.y)-f.radius),velocity=Math.hypot(f.vx,f.vy);
     $("metric-time").textContent=(f.time/3600).toFixed(1)+" h";$("metric-height").textContent=Math.round(height/1000).toLocaleString("es-ES")+" km";$("metric-max").textContent=Math.round(f.maxHeight/1000).toLocaleString("es-ES")+" km";$("metric-velocity").textContent=(velocity/1000).toFixed(2)+" km/s";$("metric-fuel").textContent=Math.round(f.fuel).toLocaleString("es-ES")+" kg";
+    $("metric-stage").textContent=`${f.stageIndex+1} / ${f.rocket.stages.length}`;
     const escapePercent=velocity/f.escape*100,progress=$("escape-progress").parentElement;
     $("metric-speed-compare").textContent=`${(velocity/1000).toFixed(2)} / ${(f.escape/1000).toFixed(2)} km/s`;
     $("metric-speed-percent").textContent=`${escapePercent.toFixed(1)} % de la velocidad de escape`;
     $("escape-progress").style.width=Math.min(100,escapePercent)+"%";progress.setAttribute("aria-valuenow",Math.min(100,escapePercent).toFixed(1));
-    f.samples.push([f.time,height/1000,velocity/1000]);if(f.samples.length>600)f.samples.shift();drawChart();
+    f.samples.push({time:f.time,height:height/1000,velocity:velocity/1000,fuel:f.fuel});if(f.samples.length>600)f.samples.shift();drawChart();
+  }
+  function advanceFlightStep(f){
+    const previousHeight=Math.max(0,Math.hypot(f.x,f.y)-f.radius);
+    f.previousX=f.x;f.previousY=f.y;
+    try{physicsStep(f,f.dt);}
+    catch(error){finish("Simulación detenida: "+error.message,"var(--red)");return false;}
+    f.steps++;f.time+=f.dt;f.trajectory.push([f.x,f.y,f.time]);
+    const rad=Math.hypot(f.x,f.y),height=rad-f.radius;f.maxHeight=Math.max(f.maxHeight,height);
+    passAtmosphereLayers(f,previousHeight,Math.max(0,height));
+    if(rad<=f.radius){finish("Impacto contra el planeta.","var(--red)","explosion");return false;}
+    if(rad>=5*f.radius){
+      const energy=.5*(f.vx*f.vx+f.vy*f.vy)-f.mu/rad;
+      if(energy>=0)finish("El cohete escapó del planeta.","var(--green)","celebration");
+      else finish("Trayectoria ligada; salió del área visual.","var(--yellow)");
+      return false;
+    }
+    if(f.steps>=MAX_STEPS||f.time>=MAX_TIME){
+      const energy=.5*(f.vx*f.vx+f.vy*f.vy)-f.mu/rad;
+      if(energy>=0)finish("Escape previsto por energía; se alcanzó el límite.","var(--green)");
+      else finish("Trayectoria ligada; se alcanzó el límite.","var(--yellow)");
+      return false;
+    }
+    return true;
+  }
+  function advanceOneStep(){
+    const f=state.flight;if(!f||!state.paused||state.finished)return;
+    if(advanceFlightStep(f)){updateTelemetry();renderFlight();logFlightEvent("Avance manual de un paso de integración.");}
+  }
+  function explainMissionResult(f){
+    const speed=Math.hypot(f.vx,f.vy),energy=.5*speed*speed-f.mu/Math.hypot(f.x,f.y);
+    const base=`Altura máxima: ${(f.maxHeight/1000).toLocaleString("es-ES",{maximumFractionDigits:1})} km. Velocidad final: ${(speed/1000).toFixed(2)} km/s.`;
+    if(f.result.toLowerCase().includes("impacto"))return `${base} El cohete volvió a intersectar la superficie del planeta.`;
+    if(f.result.toLowerCase().includes("escap"))return `${base} La energía mecánica específica positiva indica que la gravedad del planeta no podrá retenerlo.`;
+    if(f.result.toLowerCase().includes("detenida"))return `${base} La integración encontró un límite físico o numérico; revisa los parámetros y vuelve a intentarlo.`;
+    if(energy<0)return `${base} La energía mecánica específica es negativa: la trayectoria sigue ligada a la gravedad del planeta.`;
+    return `${base} La energía indica una trayectoria de escape, aunque se alcanzó el límite de tiempo o pasos.`;
   }
   function flightSucceeded(f){const result=f.result.toLowerCase();return result.includes("escap")||result.includes("cumplida");}
   function hasActiveFinishAnimation(f,now=performance.now()){
@@ -629,7 +940,8 @@ tbody tr:nth-child(even){background:var(--panel2)}
   function missionResult(){
     const f=state.flight;f.finished=true;state.finished=true;cancelAnimationFrame(state.raf);
     f.visitors=[];
-    $("flight-status").textContent="SIMULACIÓN FINALIZADA";$("flight-status").style.color=f.color||"var(--red)";$("result").textContent=f.result;$("pause-button").disabled=true;
+    $("flight-status").textContent="SIMULACIÓN FINALIZADA";$("flight-status").style.color=f.color||"var(--red)";$("result").textContent=f.result;$("pause-button").disabled=true;$("step-button").disabled=true;
+    $("result-explanation").textContent=explainMissionResult(f);$("result-explanation").classList.add("visible");logFlightEvent(`Fin de misión: ${f.result}`);
     const success=flightSucceeded(f),now=performance.now();if(success){f.boostStartedAt=now;playSound("boost");}
     if(f.effect==="explosion")f.explosionStartedAt=now;
     updateTelemetry();saveMission();stopMotor();if(f.effect&&!(success&&f.effect==="celebration"))playSound(f.effect);renderFlight();
@@ -656,33 +968,26 @@ tbody tr:nth-child(even){background:var(--panel2)}
     f.accumulator-=count*f.dt;
     if(!count){renderFlight();state.raf=requestAnimationFrame(tick);return;}
     for(let i=0;i<count;i++){
-      const previousHeight=Math.max(0,Math.hypot(f.x,f.y)-f.radius);
-      f.previousX=f.x;f.previousY=f.y;
-      try{[f.x,f.y,f.vx,f.vy,f.fuel]=physicsStep([f.x,f.y,f.vx,f.vy,f.fuel],f.planet,f.rocket,f.mu,f.radius,f.dt);}
-      catch(error){finish("Simulación detenida: "+error.message,"var(--red)");return;}
-      f.steps++;f.time+=f.dt;f.trajectory.push([f.x,f.y]);const rad=Math.hypot(f.x,f.y),height=rad-f.radius;f.maxHeight=Math.max(f.maxHeight,height);
-      passAtmosphereLayers(f,previousHeight,Math.max(0,height));
-      if(rad<=f.radius){finish("Impacto contra el planeta.","var(--red)","explosion");return;}
-      if(rad>=5*f.radius){const energy=.5*(f.vx*f.vx+f.vy*f.vy)-f.mu/rad;if(energy>=0)finish("El cohete escapó del planeta.","var(--green)","celebration");else finish("Trayectoria ligada; salió del área visual.","var(--yellow)");return;}
-      if(f.steps>=MAX_STEPS||f.time>=MAX_TIME){const energy=.5*(f.vx*f.vx+f.vy*f.vy)-f.mu/rad;if(energy>=0)finish("Escape previsto por energía; se alcanzó el límite.","var(--green)");else finish("Trayectoria ligada; se alcanzó el límite.","var(--yellow)");return;}
+      if(!advanceFlightStep(f))return;
     }
     updateTelemetry();renderFlight();state.raf=requestAnimationFrame(tick);
   }
   function pauseToggle(){
     if(state.finished||!state.flight)return;state.paused=!state.paused;
     $("pause-button").textContent=state.paused?"REANUDAR":"PAUSAR";$("flight-status").textContent=state.paused?"PAUSADO":"EN VUELO";$("flight-status").style.color=state.paused?"var(--yellow)":"var(--green)";
+    $("step-button").disabled=!state.paused;logFlightEvent(state.paused?"Simulación pausada.":"Simulación reanudada.");
     state.lastFrameTime=0;
     if(state.paused){cancelAnimationFrame(state.raf);stopMotor();}else{playSound("motor");state.raf=requestAnimationFrame(tick);}
   }
   function resetFlight(){
     if(!state.flight)return;const f=state.flight;cancelAnimationFrame(state.raf);state.paused=false;state.finished=false;
-    clearLayerNotice();state.camera={zoom:1,panX:0,panY:0};state.cameraDrag=null;$("flight-canvas").classList.remove("is-panning");f.x=0;f.y=f.radius;f.previousX=0;f.previousY=f.radius;f.vx=f.rotation;f.vy=0;f.fuel=f.rocket.fuel;f.time=0;f.steps=0;f.accumulator=0;f.activeWallTime=0;f.maxHeight=0;f.samples=[];f.trajectory=[];f.layerIndex=0;f.layerEnteredAt=0;f.visitors=[];f.visitorSpawnIn=.5;f.missionSaved=false;f.boostStartedAt=null;f.explosionStartedAt=null;f.result="Motor activo; trayectoria determinada durante el vuelo.";f.effect="";state.lastFrameTime=0;
-    $("flight-status").textContent="EN VUELO";$("flight-status").style.color="var(--green)";$("result").textContent=f.result;$("pause-button").disabled=false;$("pause-button").textContent="PAUSAR";updateTelemetry();renderFlight();playSound("launch");state.raf=requestAnimationFrame(tick);
+    clearLayerNotice();state.camera={zoom:1,panX:0,panY:0};state.cameraDrag=null;state.chartCursorTime=null;$("flight-canvas").classList.remove("is-panning");f.x=0;f.y=f.radius;f.previousX=0;f.previousY=f.radius;f.vx=f.rotation;f.vy=0;f.stageIndex=0;f.stageFuel=f.rocket.stages.map(stage=>stage.fuel);f.fuel=f.rocket.fuel;f.time=0;f.steps=0;f.accumulator=0;f.activeWallTime=0;f.maxHeight=0;f.samples=[];f.trajectory=[[0, f.radius, 0]];f.layerIndex=0;f.layerEnteredAt=0;f.visitors=[];f.visitorSpawnIn=.5;f.missionSaved=false;f.boostStartedAt=null;f.explosionStartedAt=null;f.result="Motor activo; trayectoria determinada durante el vuelo.";f.effect="";state.lastFrameTime=0;$("event-log").replaceChildren();$("result-explanation").textContent="";$("result-explanation").classList.remove("visible");$("chart-readout").textContent="Mueve el cursor o toca la gráfica para explorar el vuelo.";
+    $("flight-status").textContent="EN VUELO";$("flight-status").style.color="var(--green)";$("result").textContent=f.result;$("pause-button").disabled=false;$("pause-button").textContent="PAUSAR";$("step-button").disabled=true;updateTelemetry();renderFlight();logFlightEvent("Simulación reiniciada.");playSound("launch");state.raf=requestAnimationFrame(tick);
   }
   function getHistory(){try{const data=JSON.parse(localStorage.getItem("cohete_misiones")||"[]");return Array.isArray(data)?data:[];}catch(error){throw Error("No se pudo leer el historial guardado en este navegador: "+error.message);}}
   function saveMission(){
     const f=state.flight;if(f.missionSaved)return;f.missionSaved=true;
-    try{const rows=getHistory();rows.push({fecha:new Date().toISOString(),planeta:f.planet.name,masa_seca_kg:f.rocket.dry,combustible_inicial_kg:f.rocket.fuel,empuje_n:f.rocket.thrust,consumo_kg_s:f.rocket.consumption,angulo_grados:f.rocket.angle,arrastre_cd:f.rocket.drag,area_m2:f.rocket.area,altura_maxima_km:f.maxHeight/1000,tiempo_s:f.time,velocidad_final_km_s:Math.hypot(f.vx,f.vy)/1000,combustible_restante_kg:f.fuel,resultado:f.result});localStorage.setItem("cohete_misiones",JSON.stringify(rows));}
+    try{const rows=getHistory();rows.push({fecha:new Date().toISOString(),planeta:f.planet.name,masa_seca_kg:f.rocket.dry,combustible_inicial_kg:f.rocket.fuel,empuje_n:f.rocket.thrust,consumo_kg_s:f.rocket.consumption,angulo_grados:f.rocket.angle,arrastre_cd:f.rocket.drag,area_m2:f.rocket.area,numero_etapas:f.rocket.stages.length,etapas_configuracion:JSON.stringify(f.rocket.stages),altura_maxima_km:f.maxHeight/1000,tiempo_s:f.time,velocidad_final_km_s:Math.hypot(f.vx,f.vy)/1000,combustible_restante_kg:f.fuel,resultado:f.result});localStorage.setItem("cohete_misiones",JSON.stringify(rows));}
     catch(error){notify("La misión terminó, pero no se pudo guardar el historial. "+error.message);}
   }
   function notify(message){const n=$("notification");n.textContent=message;n.classList.remove("hidden");clearTimeout(state.notificationTimer);state.notificationTimer=setTimeout(()=>n.classList.add("hidden"),4500);}
@@ -692,7 +997,7 @@ tbody tr:nth-child(even){background:var(--panel2)}
     [...rows].reverse().forEach((row,position)=>{
       const index=rows.length-position-1,tr=document.createElement("tr"),checkboxCell=document.createElement("td"),checkbox=document.createElement("input");
       checkbox.type="checkbox";checkbox.className="history-select";checkbox.value=String(index);checkbox.setAttribute("aria-label",`Seleccionar misión de ${row.planeta||"destino desconocido"}`);checkboxCell.appendChild(checkbox);tr.appendChild(checkboxCell);
-      const values=[row.fecha||"",row.planeta||"",Number(row.altura_maxima_km||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}),Number(row.tiempo_s||0).toLocaleString("es-ES",{maximumFractionDigits:1}),Number(row.velocidad_final_km_s||0).toFixed(3),row.resultado||""];
+      const values=[row.fecha||"",row.planeta||"",Number(row.numero_etapas||1),Number(row.altura_maxima_km||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}),Number(row.tiempo_s||0).toLocaleString("es-ES",{maximumFractionDigits:1}),Number(row.velocidad_final_km_s||0).toFixed(3),row.resultado||""];
       values.forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});
       const actionCell=document.createElement("td"),deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.className="history-delete";deleteButton.dataset.index=String(index);deleteButton.textContent="Eliminar";deleteButton.setAttribute("aria-label",`Eliminar misión de ${row.planeta||"destino desconocido"}`);actionCell.appendChild(deleteButton);tr.appendChild(actionCell);body.appendChild(tr);
     });
@@ -751,7 +1056,7 @@ tbody tr:nth-child(even){background:var(--panel2)}
     const difference=Math.abs(firstValue-secondValue),faster=firstValue>=secondValue?firstLabel:secondLabel,slower=Math.min(firstValue,secondValue),percent=slower>0?` (${(difference/slower*100).toFixed(1)} % más)`:"";
     summary.textContent=difference===0?"Las dos misiones terminaron con la misma velocidad.":`${faster} fue más rápida por ${difference.toLocaleString("es-ES",{minimumFractionDigits:3,maximumFractionDigits:3})} km/s${percent}.`;
   }
-  const CSV_FIELDS=["fecha","planeta","masa_seca_kg","combustible_inicial_kg","empuje_n","consumo_kg_s","angulo_grados","arrastre_cd","area_m2","altura_maxima_km","tiempo_s","velocidad_final_km_s","combustible_restante_kg","resultado"];
+  const CSV_FIELDS=["fecha","planeta","masa_seca_kg","combustible_inicial_kg","empuje_n","consumo_kg_s","numero_etapas","etapas_configuracion","angulo_grados","arrastre_cd","area_m2","altura_maxima_km","tiempo_s","velocidad_final_km_s","combustible_restante_kg","resultado"];
   function exportCSV(){
     try{const rows=getHistory();if(!rows.length){notify("No hay misiones para exportar.");return;}const quote=value=>`"${String(value??"").replace(/"/g,'""')}"`,csv="\uFEFF"+[CSV_FIELDS.map(quote).join(","),...rows.map(row=>CSV_FIELDS.map(field=>quote(row[field])).join(","))].join("\r\n");
       const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="misiones_cohete.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
@@ -776,11 +1081,102 @@ tbody tr:nth-child(even){background:var(--panel2)}
     nodes.oscillators.forEach(osc=>osc.stop(state.audio.currentTime+.08));
   }
   function setConfig(){showPage("config");}
+  const tutorialSteps=[
+    {page:"home",selector:"#start-button",title:"Iniciar una misión",text:"Abre la configuración para diseñar tu cohete y escoger el destino."},
+    {page:"home",selector:"#demo-launch-button",title:"Lanzamiento de prueba",text:"Inicia de inmediato un vuelo con el perfil de prueba. Tu configuración actual se restaura al instante y no se modifica."},
+    {page:"home",selector:"#tutorial-start-button",title:"Tutorial guiado",text:"Este botón vuelve a iniciar el recorrido. Puedes salir en cualquier momento con SALIR o la tecla Escape."},
+    {page:"home",selector:"#contrast-toggle",title:"Alto contraste",text:"Cambia entre la paleta normal y una de mayor contraste; puedes alternarla cuando quieras."},
+    {page:"config",selector:"#mission-preset",title:"Perfiles de misión",text:"Elige un punto de partida: prueba, órbita orientativa o escape. Después puedes editar cualquier parámetro."},
+    {page:"config",selector:"#planet",title:"Destino y planeta",text:"La selección determina gravedad, atmósfera y velocidad de escape. Elige Personalizado para introducir los datos del planeta.",prepare:()=>{$("mission-preset").value="test";applyMissionPreset();}},
+    {page:"config",selector:"#planet-mass",title:"Datos de un planeta personalizado",text:"Al escoger Personalizado aparecen masa, gravedad superficial, rotación, densidad atmosférica y altura de escala. Estos valores determinan la gravedad y la resistencia del aire.",prepare:()=>{$("planet").value="Personalizado";$("planet").dispatchEvent(new Event("change"));}},
+    {page:"config",selector:"#dry-mass",title:"Masa seca del cohete",text:"La masa seca es la estructura que no se consume. Al añadir etapas, su estructura se desprende cuando se agota el combustible."},
+    {page:"config",selector:"#fuel",title:"Combustible",text:"Indica la reserva de combustible. Cada etapa tiene su propio depósito; el total se muestra durante el vuelo."},
+    {page:"config",selector:"#thrust",title:"Empuje",text:"Es la fuerza que impulsa el cohete durante la combustión de esta etapa."},
+    {page:"config",selector:"#consumption",title:"Consumo del motor",text:"Es la cantidad de combustible que usa el motor por segundo. Empuje, masa y consumo determinan la aceleración."},
+    {page:"config",selector:"#add-stage-button",title:"Añadir otra etapa",text:"Agrega hasta tres etapas adicionales. Al agotarse una, el simulador la separa y enciende automáticamente la siguiente."},
+    {page:"config",selector:"#additional-stages .stage-heading button",title:"Quitar una etapa",text:"Este botón elimina esa etapa adicional. Cada etapa puede tener su propia masa, combustible, empuje y consumo.",prepare:()=>{if(!$("additional-stages").children.length)addStage();}},
+    {page:"config",selector:".advanced-settings summary",title:"Orientación y aerodinámica",text:"Abre esta sección para ajustar el ángulo constante de lanzamiento, el coeficiente de arrastre y el área frontal.",prepare:()=>{$("config").querySelector(".advanced-settings").open=true;}},
+    {page:"config",selector:"#angle",title:"Ángulo de lanzamiento",text:"El ángulo se mide desde la vertical: 0° apunta hacia arriba. Se mantiene fijo durante toda la simulación."},
+    {page:"config",selector:"#drag",title:"Arrastre aerodinámico",text:"Un coeficiente mayor aumenta la resistencia del aire. La densidad atmosférica del planeta también influye."},
+    {page:"config",selector:"#area",title:"Área frontal",text:"Es la superficie expuesta al aire y se combina con el arrastre para calcular la resistencia."},
+    {page:"config",selector:"#launch-button",title:"Iniciar simulación",text:"Valida los datos y comienza el vuelo. En la siguiente parte veremos trayectoria, gráficas y controles.",prepare:()=>{$("config").querySelector(".advanced-settings").open=false;}},
+    {page:"flight",selector:"#speed",title:"Velocidad de simulación",text:"Ajusta cuánto tiempo simulado avanza por segundo real. No cambia las leyes físicas del vuelo.",prepare:()=>startFlight()},
+    {page:"flight",selector:"#reset-camera",title:"Centrar la vista",text:"Restablece el zoom y la posición de la cámara; no reinicia el cohete."},
+    {page:"flight",selector:"#chart-metric",title:"Métrica de la gráfica",text:"Selecciona si la gráfica muestra altitud, velocidad o combustible a lo largo del tiempo."},
+    {page:"flight",selector:"#chart",title:"Explorar la gráfica",text:"Mueve el cursor o toca la gráfica para consultar un instante de la trayectoria. También puedes usar las flechas del teclado."},
+    {page:"flight",selector:"#flight-status",title:"Telemetría y resultado",text:"Aquí puedes seguir tiempo, altitud, velocidad, combustible y etapa activa. La comparación de velocidad de escape es una referencia, no garantiza órbita."},
+    {page:"flight",selector:"#event-log-title",title:"Registro del vuelo",text:"Despliega el registro para revisar eventos como inicio, separación de etapas y resultado final.",prepare:()=>{$("event-log").open=true;}},
+    {page:"flight",selector:"#pause-button",title:"Pausar y reanudar",text:"Detiene el avance de la simulación o la reanuda. También puedes usar la barra espaciadora."},
+    {page:"flight",selector:"#step-button",title:"Avanzar un paso",text:"Con el vuelo pausado, avanza exactamente un paso de integración. Pulsa Pausar ahora para habilitarlo.",prepare:()=>{if(!state.paused&&!state.finished)pauseToggle();}},
+    {page:"flight",selector:"#mute-button",title:"Audio",text:"Silencia o activa los efectos de sonido y el audio del motor."},
+    {page:"flight",selector:"#reset-button",title:"Reiniciar vuelo",text:"Vuelve al estado inicial con el mismo cohete y los mismos parámetros."},
+    {page:"flight",selector:"#configure-button",title:"Volver a configurar",text:"Detiene este vuelo y vuelve al formulario para preparar otra misión.",prepare:()=>{}},
+    {page:"config",selector:"#open-history",title:"Historial y comparación",text:"Abre las misiones guardadas para revisar resultados, comparar velocidades o exportar los datos.",prepare:()=>{$("configure-button").click();}},
+    {page:"history",selector:"#select-all-missions",title:"Seleccionar misiones",text:"Usa las casillas de las filas para elegir registros. Esta casilla selecciona o deselecciona todas las misiones." ,prepare:()=>{renderHistory();showPage("history");}},
+    {page:"history",selector:"#delete-selected-button",title:"Eliminar seleccionadas",text:"Borra únicamente las filas marcadas. Se habilita cuando hay una selección; la eliminación no se puede deshacer."},
+    {page:"history",selector:"#delete-all-button",title:"Eliminar todo el historial",text:"Borra todos los registros guardados después de pedir confirmación. Solo se habilita si hay misiones."},
+    {page:"history",selector:"#compare-first",title:"Comparar velocidades",text:"Selecciona aquí la primera misión; el otro selector elige la segunda. El gráfico y el resumen muestran la diferencia."},
+    {page:"history",selector:"#compare-second",title:"Segunda misión",text:"Elige una misión distinta para completar la comparación de velocidades finales."},
+    {page:"history",selector:"#export-button",title:"Exportar historial",text:"Descarga las misiones guardadas en un archivo CSV que puedes abrir en una hoja de cálculo."},
+    {page:"history",selector:"#history-back",title:"Volver a la misión",text:"Regresa a la configuración. Al salir del tutorial, volverás a la pantalla principal y se restaurarán tus datos."}
+  ];
+  function showTutorialStep(index){
+    if(state.tutorialTarget){state.tutorialTarget.classList.remove("tutorial-highlight");state.tutorialTarget=null;}
+    if(index>=tutorialSteps.length){closeTutorial();return;}
+    state.tutorialIndex=Math.max(0,index);
+    const step=tutorialSteps[state.tutorialIndex];
+    try{
+      if(step.prepare)step.prepare();
+      if(state.page!==step.page)showPage(step.page);
+      const target=document.querySelector(step.selector);
+      if(!target||!target.getClientRects().length)throw Error(`No se encuentra el control "${step.selector}" en esta pantalla.`);
+      state.tutorialTarget=target;target.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"});target.classList.add("tutorial-highlight");
+      $("tutorial-title").textContent=step.title;$("tutorial-description").textContent=step.text;
+    }catch(error){
+      $("tutorial-title").textContent="Paso no disponible";$("tutorial-description").textContent=step.title+": "+error.message;
+    }
+    $("tutorial-progress-label").textContent=`PASO ${state.tutorialIndex+1} DE ${tutorialSteps.length}`;
+    $("tutorial-progress-bar").style.width=`${(state.tutorialIndex+1)/tutorialSteps.length*100}%`;
+    $("tutorial-previous").disabled=state.tutorialIndex===0;
+    $("tutorial-next").textContent=state.tutorialIndex===tutorialSteps.length-1?"FINALIZAR":"SIGUIENTE";
+    const popover=$("tutorial-popover");
+    popover.classList.remove("hidden");$("tutorial-backdrop").classList.remove("hidden");
+    if(state.tutorialTarget){
+      const bounds=state.tutorialTarget.getBoundingClientRect(),atTop=bounds.top+bounds.height/2>window.innerHeight/2;
+      popover.style.top=atTop?(window.innerWidth<=680?"10px":"18px"):"auto";
+      popover.style.bottom=atTop?"auto":(window.innerWidth<=680?"10px":"18px");
+    }
+    $("tutorial-next").focus();
+  }
+  function startTutorial(){
+    state.tutorialSnapshot=captureConfig();state.tutorialIndex=0;
+    document.body.classList.add("tutorial-active");showTutorialStep(0);
+  }
+  function closeTutorial(){
+    if(state.tutorialTarget){state.tutorialTarget.classList.remove("tutorial-highlight");state.tutorialTarget=null;}
+    $("tutorial-popover").classList.add("hidden");$("tutorial-backdrop").classList.add("hidden");document.body.classList.remove("tutorial-active");
+    if(state.tutorialSnapshot)restoreConfig(state.tutorialSnapshot);
+    state.tutorialSnapshot=null;state.tutorialIndex=-1;
+    cancelAnimationFrame(state.raf);stopMotor();state.flight=null;state.paused=false;state.finished=false;showPage("home");
+    $("tutorial-start-button").focus();
+  }
   function refreshVelocityComparison(){
     try{updateVelocityComparison(getHistory());}
     catch(error){$("comparison-summary").textContent="No se pudo leer el historial: "+error.message;}
   }
-  $("start-button").addEventListener("click",setConfig);$("back-home").addEventListener("click",()=>showPage("home"));
+  $("start-button").addEventListener("click",setConfig);$("demo-launch-button").addEventListener("click",startTestLaunch);$("tutorial-start-button").addEventListener("click",startTutorial);
+  $("tutorial-next").addEventListener("click",()=>showTutorialStep(state.tutorialIndex+1));$("tutorial-previous").addEventListener("click",()=>showTutorialStep(state.tutorialIndex-1));$("tutorial-exit").addEventListener("click",closeTutorial);
+  $("back-home").addEventListener("click",()=>showPage("home"));
+  $("mission-preset").addEventListener("change",applyMissionPreset);
+  $("config").addEventListener("input",markPresetCustom);$("config").addEventListener("change",markPresetCustom);
+  $("add-stage-button").addEventListener("click",()=>addStage());
+  $("visitor-toggle").addEventListener("click",()=>{
+    state.showSpaceVisitors=!state.showSpaceVisitors;
+    state.flight.showSpaceVisitors=state.showSpaceVisitors;
+    if(!state.showSpaceVisitors){state.flight.visitors=[];renderFlight();}
+    $("visitor-toggle").setAttribute("aria-pressed",String(state.showSpaceVisitors));
+    $("visitor-toggle").textContent=state.showSpaceVisitors?"DESACTIVAR ALIENS Y NAVES":"ACTIVAR ALIENS Y NAVES";
+  });
   $("launch-button").addEventListener("click",startFlight);$("planet").addEventListener("change",()=> $("custom-fields").classList.toggle("hidden",$("planet").value!=="Personalizado"));
   $("open-history").addEventListener("click",()=>{ $("history-note").textContent="";renderHistory();showPage("history");});
   $("compare-first").addEventListener("change",refreshVelocityComparison);
@@ -797,8 +1193,30 @@ tbody tr:nth-child(even){background:var(--panel2)}
   });
   $("delete-all-button").addEventListener("click",deleteAllHistory);
   $("history-back").addEventListener("click",setConfig);$("export-button").addEventListener("click",exportCSV);
-  $("pause-button").addEventListener("click",pauseToggle);$("reset-button").addEventListener("click",resetFlight);$("configure-button").addEventListener("click",()=>{cancelAnimationFrame(state.raf);stopMotor();state.flight=null;showPage("config");});
+  $("pause-button").addEventListener("click",pauseToggle);$("reset-button").addEventListener("click",resetFlight);$("step-button").addEventListener("click",advanceOneStep);$("configure-button").addEventListener("click",()=>{cancelAnimationFrame(state.raf);stopMotor();state.flight=null;showPage("config");});
   $("speed").addEventListener("input",()=>{$("speed-value").textContent=Number($("speed").value).toFixed(1)+"×";});
+  $("contrast-toggle").addEventListener("click",()=>{
+    const enabled=document.body.classList.toggle("high-contrast");
+    $("contrast-toggle").setAttribute("aria-pressed",String(enabled));$("contrast-toggle").textContent=enabled?"CONTRASTE NORMAL":"ALTO CONTRASTE";
+    if(state.page==="flight"){drawChart();renderFlight();}
+  });
+  $("chart-metric").addEventListener("change",drawChart);
+  const chart=$("chart");
+  chart.addEventListener("pointermove",event=>{
+    const f=state.flight;if(!f||!f.samples.length)return;
+    const rect=chart.getBoundingClientRect(),x=event.clientX-rect.left,left=48,right=rect.width-14;
+    const index=Math.max(0,Math.min(f.samples.length-1,Math.round((x-left)/(right-left)*(f.samples.length-1))));
+    state.chartCursorTime=f.samples[index].time;drawChart();renderFlight();
+  });
+  chart.addEventListener("pointerleave",()=>{state.chartCursorTime=null;drawChart();renderFlight();});
+  chart.addEventListener("keydown",event=>{
+    if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+    const samples=state.flight&&state.flight.samples;if(!samples||!samples.length)return;
+    event.preventDefault();
+    let index=state.chartCursorTime===null?samples.length-1:samples.reduce((best,sample,i)=>Math.abs(sample.time-state.chartCursorTime)<Math.abs(samples[best].time-state.chartCursorTime)?i:best,0);
+    index=Math.max(0,Math.min(samples.length-1,index+(event.key==="ArrowRight"?1:-1)));
+    state.chartCursorTime=samples[index].time;drawChart();renderFlight();
+  });
   $("reset-camera").addEventListener("click",()=>{state.camera={zoom:1,panX:0,panY:0};renderFlight();});
   const flightCanvas=$("flight-canvas");
   flightCanvas.addEventListener("wheel",event=>{
@@ -839,9 +1257,9 @@ tbody tr:nth-child(even){background:var(--panel2)}
   $("mute-button").addEventListener("click",()=>{state.muted=!state.muted;$("mute-button").textContent=state.muted?"ACTIVAR AUDIO":"SILENCIAR AUDIO";$("audio-flight-status").textContent=state.muted?"Audio silenciado":"Audio activo";if(state.muted)stopMotor();else if(state.flight&&!state.paused&&!state.finished)startMotor();});
   document.addEventListener("click",event=>{if(event.target.closest("button"))playSound("click");});
   document.addEventListener("pointerover",event=>{if(event.target.closest("button")&&!state.motorNodes&&performance.now()-state.lastHover>120){state.lastHover=performance.now();playSound("hover");}});
-  window.addEventListener("keydown",event=>{if(state.page==="flight"){if(event.code==="Space"){event.preventDefault();pauseToggle();}else if(event.key.toLowerCase()==="r")resetFlight();else if(event.key.toLowerCase()==="q"){$("configure-button").click();}}else if(state.page==="home"&&event.key==="Enter")setConfig();else if(state.page==="config"&&event.key==="Enter"&&!event.target.matches("button,select"))startFlight();});
+  window.addEventListener("keydown",event=>{if(state.tutorialIndex>=0){if(event.key==="Escape"){event.preventDefault();closeTutorial();}else if(event.key==="ArrowRight"){event.preventDefault();showTutorialStep(state.tutorialIndex+1);}else if(event.key==="ArrowLeft"){event.preventDefault();showTutorialStep(state.tutorialIndex-1);}return;}if(state.page==="flight"){if(event.code==="Space"){event.preventDefault();pauseToggle();}else if(event.key.toLowerCase()==="n"&&state.paused&&!event.target.matches("input,select,textarea,button"))advanceOneStep();else if(event.key.toLowerCase()==="r")resetFlight();else if(event.key.toLowerCase()==="q")$("configure-button").click();}else if(state.page==="home"&&event.key==="Enter")setConfig();else if(state.page==="config"&&event.key==="Enter"&&!event.target.matches("button,select"))startFlight();});
   window.addEventListener("resize",()=>{resizeCanvases();if(state.page==="flight")renderFlight();});
-  $("planet").dispatchEvent(new Event("change"));showPage("home");
+  $("planet").dispatchEvent(new Event("change"));applyMissionPreset();showPage("home");
 })();
 </script>
 </body>
